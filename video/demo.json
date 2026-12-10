@@ -1,0 +1,14 @@
+{"brand": "metagraph-watch · Design Master Solutions LLC · 2026 Bittensor Global Hackathon",
+ "voice": "alan", "lang": "en", "bg": "#0f1b2d", "accent": "#16a34a",
+ "out": "demo.mp4",
+ "scenes": [
+  {"title": "metagraph-watch", "lines": ["Developer Tools & Infrastructure track", "Flags copied and drifting validator weights on any subnet"],
+   "say": "Hi, I'm Alan. metagraph-watch is a monitoring tool for subnet owners and validators. It reads the on-chain weight matrix and flags validators whose weights look copied, or that drift away from consensus."},
+  {"title": "Real run: subnet 1 on mainnet", "mono_cmd": "cat run-sn1.txt", "mono_cwd": "..",
+   "say": "Here is a real run on subnet one, mainnet, today. Ten validators set weights, and nine of them sit within zero point nine nine nine eight of another validator. Each line shows the closest twin, the similarity to the median consensus, and the flag."},
+  {"title": "Built for cron and CI", "lines": ["Exit code 1 when any validator is flagged", "--json for dashboards and alerts", "Thresholds: --copy-threshold, outlier below 0.5"],
+   "mono_cmd": "uv run --no-project --with pytest python -m pytest -q tests 2>&1 | tail -2", "mono_cwd": "..",
+   "say": "It exits with code one when anything is flagged, so it drops straight into cron or CI, and the json mode feeds dashboards. Unit tests run without network."},
+  {"title": "Limits and next milestone", "lines": ["High similarity is a signal, not proof", "Next: lag analysis per block (who set weights first)", "Then: stake and vtrust context, testnet walkthrough"],
+   "say": "One honest limit: identical weights can come from honest validators running the same scoring. Telling a copier from a twin needs timing, so the next milestone is lag analysis per block, then stake context and a testnet walkthrough. The code is open on GitHub."}
+ ]}

@@ -1,2 +1,6 @@
 __pycache__/
 .pytest_cache/
+video/s*
+video/list.txt
+video/render.log
+__pycache__/
