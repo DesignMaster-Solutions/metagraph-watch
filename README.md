@@ -43,4 +43,4 @@ the next milestone.
 1. Lag analysis over a block range: for each near-identical pair, which side set weights first.
 2. Stake context (validator stake and vtrust) so a flag shows how much emission is at risk.
 3. Testnet walkthrough: run against a testnet subnet and document it for subnet owners.
-4. Short demo video and the HackQuest submission.
+4. HackQuest submission. Demo video (70 s, real subnet 1 run): https://youtu.be/Zds9lTGyalE
