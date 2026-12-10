@@ -1,0 +1,11 @@
+subnet 1 on finney: 10 validators setting weights
+uid   26  miners    5  closest uid   30 sim 0.9998  consensus 0.9998  possible-copy
+uid   28  miners    4  closest uid  138 sim 1.0000  consensus 1.0000  possible-copy
+uid   30  miners    5  closest uid   52 sim 1.0000  consensus 1.0000  possible-copy
+uid   52  miners    5  closest uid   30 sim 1.0000  consensus 1.0000  possible-copy
+uid  138  miners    4  closest uid   28 sim 1.0000  consensus 1.0000  possible-copy
+uid  203  miners    4  closest uid  226 sim 1.0000  consensus 1.0000  possible-copy
+uid  226  miners    4  closest uid  203 sim 1.0000  consensus 1.0000  possible-copy
+uid  248  miners    1  closest uid   26 sim 0.8885  consensus 0.8857  
+uid  252  miners    4  closest uid  203 sim 1.0000  consensus 1.0000  possible-copy
+uid  253  miners    4  closest uid  203 sim 1.0000  consensus 1.0000  possible-copy
