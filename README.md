@@ -41,7 +41,7 @@ makes the copy late, and that delay is what the timing check looks for.
 one. Where weights decay by rank, honest validators are that close to each other, so the check was too easy to trip. It
 now asks for the identical vector. Of the 7 validators first named, uid 81 on subnet 5 and uid 92 on subnet 118 are no
 longer flagged; uids 1, 22, 58 and 213 on subnet 5 and uid 43 on subnet 107 still are, and uid 245 on subnet 5 is new.
-For about an hour that day this page said only uid 43 was left. That was wrong too: when a miner's uid is re-registered,
+For 14 minutes that day this page said only uid 43 was left. That was wrong too: when a miner's uid is re-registered,
 the chain clears its weight in every vector at once, and the strict comparison missed copies made across that moment.
 
 **Subnet 1** is the other case: 9 of 10 validators look like copies by similarity ([run](run-sn1.txt)), and the

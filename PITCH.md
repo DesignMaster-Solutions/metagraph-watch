@@ -18,7 +18,7 @@ Exit code 1 makes it an alert in cron or CI.
 
 | Step | Who | How we reach them | What they get |
 |---|---|---|---|
-| 1 | Subnet owners | Open-source CLI; a survey of 98 mainnet subnets published in this repo, so an owner can look up their own netuid | Free check, run in about a minute |
+| 1 | Subnet owners | Open-source CLI; full runs for subnets 5, 107 and 118 published in this repo, and one command for an owner to check their own netuid | Free check, run in about a minute |
 | 2 | Validators and delegators | The same report seen from the stake side: is the validator I delegate to doing its own work? | Free, read-only |
 | 3 | Owners who want it watched | Hosted run every epoch with alert to Discord or e-mail, and history kept | Paid, monthly, per subnet |
 
@@ -37,7 +37,7 @@ Not built: the hosted watch, alerts, billing. No customers yet.
 
 ## Roadmap
 
-1. Read the exact block of each weight commit and reveal, instead of one snapshot per reveal period.
+1. Measure all mainnet subnets again with the corrected timing rule and publish the result per netuid.
 2. Follow hotkeys instead of uids, so a re-registered uid does not inherit history.
 3. Alert webhook, then the hosted watch for the first owners.
 
