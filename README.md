@@ -22,7 +22,9 @@ epoch earlier and had already replaced. The exact blocks of the last three:
 | 9739636 | 9739800 | 9740124 (324) | 9740160 |
 
 A validator that scores honestly but always finishes a round late would leave the same trace. Only the subnet owner
-can tell the two apart, and this table is what to ask the operator about.
+can tell the two apart, and this table is what to ask the operator about. On Minos every honest validator should
+produce the same vector for the same round, so one round behind is a plausible innocent reading; we asked the subnet
+owner ([issue](https://github.com/minos-protocol/minos_subnet/issues/45)).
 
 **Subnet 5** ([full run](run-sn5.txt)): uids 1, 22, 58 and 245 changed their weights 23 times each, and all 23 times
 published the vector uid 211 had already replaced. Uid 213 did it in 6 of 6. In the last three changes uid 245 sent its
@@ -35,7 +37,13 @@ changes (71%, the rule asks for 80%). The tool prints the count and does not cal
 Subnets 5 and 107 have commit-reveal on, with a reveal period of one epoch. Commit-reveal does not stop copying, it
 makes the copy late, and that delay is what the timing check looks for.
 
-**Survey of mainnet.** Withdrawn until it is measured again with the rule described below.
+**Survey of mainnet, measured twice.** All 128 subnets, 24 reveal periods ending at block 9740389: 27 subnets had at
+least one validator flagged `follows`, none failed to read ([data](survey/window1-end9740389.jsonl)). Those 27 were then
+read again over the 24 periods ending at block 9731749, a window that does not overlap
+([data](survey/window2-end9731749.jsonl)). **69 validators on 24 subnets were flagged in both windows.** On subnets 9,
+77 and 92 nobody was flagged twice, so the tool names no one there. A flag that repeats is a stable timing pattern,
+not proof of copying: where the subnet makes every honest validator compute the same vector (Minos above), a validator
+that is always one round late looks the same. It is the list of questions for each owner, not a list of cheaters.
 
 **Correction, 17 Dec 2026.** The first version of the timing check accepted a vector that was 0.999 similar to the old
 one. Where weights decay by rank, honest validators are that close to each other, so the check was too easy to trip. It
