@@ -1,0 +1,128 @@
+{"netuid": 1, "blocks": [9737245, 9739522], "validators": 10, "possible_copy": 9, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 2, "blocks": [9722966, 9739526], "validators": 5, "possible_copy": 2, "verdicts": {"too-few-moves": 6}, "follows": []}
+{"netuid": 3, "blocks": [9706409, 9739529], "validators": 1, "possible_copy": 0, "verdicts": {"own-timing": 1}, "follows": []}
+{"netuid": 4, "blocks": [9731185, 9739465], "validators": 10, "possible_copy": 9, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 5, "blocks": [9731254, 9739534], "validators": 10, "possible_copy": 8, "verdicts": {"follows": 5, "own-timing": 4, "too-few-moves": 1}, "follows": [{"validator": 1, "moves": 21, "late_moves": 19, "leader": 211, "tied_leaders": [211], "verdict": "follows"}, {"validator": 22, "moves": 21, "late_moves": 19, "leader": 211, "tied_leaders": [211], "verdict": "follows"}, {"validator": 58, "moves": 21, "late_moves": 19, "leader": 211, "tied_leaders": [211], "verdict": "follows"}, {"validator": 81, "moves": 21, "late_moves": 19, "leader": 58, "tied_leaders": [22, 58], "verdict": "follows"}, {"validator": 213, "moves": 7, "late_moves": 6, "leader": 211, "tied_leaders": [211], "verdict": "follows"}]}
+{"netuid": 6, "blocks": [9731191, 9739471], "validators": 10, "possible_copy": 9, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 7, "blocks": [9731193, 9739473], "validators": 5, "possible_copy": 5, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 8, "blocks": [9731196, 9739476], "validators": 17, "possible_copy": 13, "verdicts": {"too-few-moves": 16, "own-timing": 1}, "follows": []}
+{"netuid": 9, "blocks": [9731199, 9739479], "validators": 11, "possible_copy": 11, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 10, "blocks": [9731201, 9739481], "validators": 14, "possible_copy": 14, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 11, "blocks": [9731204, 9739484], "validators": 7, "possible_copy": 6, "verdicts": {"own-timing": 6, "too-few-moves": 1}, "follows": []}
+{"netuid": 12, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 13, "blocks": [9731210, 9739490], "validators": 8, "possible_copy": 8, "verdicts": {"too-few-moves": 8}, "follows": []}
+{"netuid": 14, "blocks": [9731213, 9739493], "validators": 7, "possible_copy": 7, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 15, "blocks": [9731215, 9739495], "validators": 10, "possible_copy": 10, "verdicts": {"own-timing": 6, "too-few-moves": 4}, "follows": []}
+{"netuid": 16, "blocks": [9731219, 9739499], "validators": 2, "possible_copy": 2, "verdicts": {"too-few-moves": 2}, "follows": []}
+{"netuid": 17, "blocks": [9731221, 9739501], "validators": 10, "possible_copy": 10, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 18, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 19, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 20, "blocks": [9731229, 9739509], "validators": 9, "possible_copy": 8, "verdicts": {"too-few-moves": 9}, "follows": []}
+{"netuid": 21, "blocks": [9731232, 9739512], "validators": 8, "possible_copy": 7, "verdicts": {"too-few-moves": 8}, "follows": []}
+{"netuid": 22, "blocks": [9731235, 9739515], "validators": 7, "possible_copy": 7, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 23, "blocks": [9731238, 9739518], "validators": 11, "possible_copy": 10, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 24, "blocks": [9731240, 9739520], "validators": 2, "possible_copy": 0, "verdicts": {"own-timing": 1, "too-few-moves": 1}, "follows": []}
+{"netuid": 25, "blocks": [9731243, 9739523], "validators": 13, "possible_copy": 12, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 26, "blocks": [9731246, 9739526], "validators": 4, "possible_copy": 3, "verdicts": {"too-few-moves": 4}, "follows": []}
+{"netuid": 27, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 28, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 29, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 30, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 31, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 32, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 33, "blocks": [9731177, 9739457], "validators": 7, "possible_copy": 6, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 34, "blocks": [9731180, 9739460], "validators": 5, "possible_copy": 5, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 35, "blocks": [9731182, 9739462], "validators": 3, "possible_copy": 3, "verdicts": {"own-timing": 3}, "follows": []}
+{"netuid": 36, "blocks": [9731185, 9739465], "validators": 5, "possible_copy": 4, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 37, "blocks": [9731188, 9739468], "validators": 10, "possible_copy": 10, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 38, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 39, "blocks": [9731194, 9739474], "validators": 14, "possible_copy": 13, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 40, "blocks": [9731196, 9739476], "validators": 7, "possible_copy": 7, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 41, "blocks": [9731199, 9739479], "validators": 8, "possible_copy": 6, "verdicts": {"own-timing": 7, "too-few-moves": 1}, "follows": []}
+{"netuid": 42, "blocks": [9731202, 9739482], "validators": 14, "possible_copy": 13, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 43, "blocks": [9731205, 9739485], "validators": 22, "possible_copy": 7, "verdicts": {"too-few-moves": 12, "own-timing": 11}, "follows": []}
+{"netuid": 44, "blocks": [9731207, 9739487], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 45, "blocks": [9731211, 9739491], "validators": 9, "possible_copy": 9, "verdicts": {"own-timing": 9}, "follows": []}
+{"netuid": 46, "blocks": [9731213, 9739493], "validators": 10, "possible_copy": 9, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 47, "blocks": [9731216, 9739496], "validators": 2, "possible_copy": 2, "verdicts": {"too-few-moves": 2}, "follows": []}
+{"netuid": 48, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 49, "blocks": [9731222, 9739502], "validators": 12, "possible_copy": 10, "verdicts": {"too-few-moves": 12}, "follows": []}
+{"netuid": 50, "blocks": [9731225, 9739505], "validators": 6, "possible_copy": 6, "verdicts": {"own-timing": 6}, "follows": []}
+{"netuid": 51, "blocks": [9731228, 9739508], "validators": 9, "possible_copy": 8, "verdicts": {"too-few-moves": 9}, "follows": []}
+{"netuid": 52, "blocks": [9731230, 9739510], "validators": 13, "possible_copy": 13, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 53, "blocks": [9731233, 9739513], "validators": 14, "possible_copy": 14, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 54, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 55, "blocks": [9731239, 9739519], "validators": 6, "possible_copy": 5, "verdicts": {"too-few-moves": 6}, "follows": []}
+{"netuid": 56, "blocks": [9731241, 9739521], "validators": 13, "possible_copy": 13, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 57, "blocks": [9731245, 9739525], "validators": 1, "possible_copy": 0, "verdicts": {"too-few-moves": 1}, "follows": []}
+{"netuid": 58, "blocks": [9731247, 9739527], "validators": 5, "possible_copy": 4, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 59, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 60, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 61, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 62, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 63, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 64, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 65, "blocks": [9731177, 9739457], "validators": 17, "possible_copy": 16, "verdicts": {"too-few-moves": 17}, "follows": []}
+{"netuid": 66, "blocks": [9731180, 9739460], "validators": 9, "possible_copy": 9, "verdicts": {"too-few-moves": 10}, "follows": []}
+{"netuid": 67, "blocks": [9731182, 9739462], "validators": 8, "possible_copy": 8, "verdicts": {"too-few-moves": 3, "own-timing": 5}, "follows": []}
+{"netuid": 68, "blocks": [9731185, 9739465], "validators": 7, "possible_copy": 6, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 69, "blocks": [9731188, 9739468], "validators": 9, "possible_copy": 9, "verdicts": {"too-few-moves": 9}, "follows": []}
+{"netuid": 70, "blocks": [9731191, 9739471], "validators": 4, "possible_copy": 4, "verdicts": {"too-few-moves": 4}, "follows": []}
+{"netuid": 71, "blocks": [9731195, 9739475], "validators": 8, "possible_copy": 7, "verdicts": {"own-timing": 8}, "follows": []}
+{"netuid": 72, "blocks": [9731198, 9739478], "validators": 11, "possible_copy": 11, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 73, "blocks": [9731200, 9739480], "validators": 18, "possible_copy": 16, "verdicts": {"own-timing": 6, "too-few-moves": 12}, "follows": []}
+{"netuid": 74, "blocks": [9722979, 9739539], "validators": 11, "possible_copy": 11, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 75, "blocks": [9731206, 9739486], "validators": 12, "possible_copy": 12, "verdicts": {"too-few-moves": 12}, "follows": []}
+{"netuid": 76, "blocks": [9731208, 9739488], "validators": 6, "possible_copy": 6, "verdicts": {"too-few-moves": 6}, "follows": []}
+{"netuid": 77, "blocks": [9731212, 9739492], "validators": 20, "possible_copy": 12, "verdicts": {"own-timing": 12, "too-few-moves": 8}, "follows": []}
+{"netuid": 78, "blocks": [9731214, 9739494], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 79, "blocks": [9731217, 9739497], "validators": 1, "possible_copy": 0, "verdicts": {"own-timing": 1}, "follows": []}
+{"netuid": 80, "blocks": [9731220, 9739500], "validators": 10, "possible_copy": 10, "verdicts": {"own-timing": 9, "too-few-moves": 1}, "follows": []}
+{"netuid": 81, "blocks": [9731223, 9739503], "validators": 6, "possible_copy": 6, "verdicts": {"too-few-moves": 6}, "follows": []}
+{"netuid": 82, "blocks": [9731226, 9739506], "validators": 2, "possible_copy": 2, "verdicts": {"too-few-moves": 2}, "follows": []}
+{"netuid": 83, "blocks": [9731228, 9739508], "validators": 8, "possible_copy": 7, "verdicts": {"own-timing": 8}, "follows": []}
+{"netuid": 84, "blocks": [9731231, 9739511], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 85, "blocks": [9731234, 9739514], "validators": 5, "possible_copy": 4, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 86, "blocks": [9731237, 9739517], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 87, "blocks": [9731239, 9739519], "validators": 12, "possible_copy": 12, "verdicts": {"too-few-moves": 12}, "follows": []}
+{"netuid": 88, "blocks": [9731242, 9739522], "validators": 12, "possible_copy": 12, "verdicts": {"own-timing": 12}, "follows": []}
+{"netuid": 89, "blocks": [9731245, 9739525], "validators": 8, "possible_copy": 7, "verdicts": {"too-few-moves": 8}, "follows": []}
+{"netuid": 90, "blocks": [9731248, 9739528], "validators": 11, "possible_copy": 11, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 91, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 92, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 93, "blocks": [9731254, 9739534], "validators": 14, "possible_copy": 11, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 94, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 95, "blocks": [9731257, 9739537], "validators": 13, "possible_copy": 13, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 96, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 97, "blocks": [9731177, 9739457], "validators": 3, "possible_copy": 3, "verdicts": {"own-timing": 3}, "follows": []}
+{"netuid": 98, "blocks": [9731180, 9739460], "validators": 5, "possible_copy": 5, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 99, "blocks": [9731182, 9739462], "validators": 5, "possible_copy": 5, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 100, "blocks": [9731185, 9739465], "validators": 9, "possible_copy": 8, "verdicts": {"too-few-moves": 9}, "follows": []}
+{"netuid": 101, "blocks": [9731188, 9739468], "validators": 9, "possible_copy": 8, "verdicts": {"own-timing": 9}, "follows": []}
+{"netuid": 102, "blocks": [9731191, 9739471], "validators": 5, "possible_copy": 5, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 103, "blocks": [9731193, 9739473], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 104, "blocks": [9731196, 9739476], "validators": 13, "possible_copy": 3, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 105, "blocks": [9731199, 9739479], "validators": 6, "possible_copy": 4, "verdicts": {"own-timing": 7}, "follows": []}
+{"netuid": 106, "blocks": [9731201, 9739481], "validators": 15, "possible_copy": 10, "verdicts": {"own-timing": 13, "too-few-moves": 3}, "follows": []}
+{"netuid": 107, "blocks": [9731261, 9739541], "validators": 10, "possible_copy": 8, "verdicts": {"own-timing": 8, "too-few-moves": 1, "follows": 1}, "follows": [{"validator": 43, "moves": 23, "late_moves": 23, "leader": 58, "tied_leaders": [0, 4, 7, 33, 50, 58], "verdict": "follows"}]}
+{"netuid": 108, "blocks": [9731207, 9739487], "validators": 7, "possible_copy": 7, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 109, "blocks": [9731210, 9739490], "validators": 3, "possible_copy": 3, "verdicts": {"too-few-moves": 3}, "follows": []}
+{"netuid": 110, "blocks": [9731212, 9739492], "validators": 14, "possible_copy": 13, "verdicts": {"too-few-moves": 14}, "follows": []}
+{"netuid": 111, "blocks": [9731215, 9739495], "validators": 5, "possible_copy": 3, "verdicts": {"too-few-moves": 5}, "follows": []}
+{"netuid": 112, "blocks": [9731218, 9739498], "validators": 11, "possible_copy": 9, "verdicts": {"too-few-moves": 11}, "follows": []}
+{"netuid": 113, "blocks": [9731221, 9739501], "validators": 4, "possible_copy": 4, "verdicts": {"too-few-moves": 4}, "follows": []}
+{"netuid": 114, "blocks": [9731224, 9739504], "validators": 9, "possible_copy": 9, "verdicts": {"too-few-moves": 9}, "follows": []}
+{"netuid": 115, "blocks": [9731226, 9739506], "validators": 13, "possible_copy": 13, "verdicts": {"too-few-moves": 13}, "follows": []}
+{"netuid": 116, "blocks": [9731229, 9739509], "validators": 4, "possible_copy": 3, "verdicts": {"own-timing": 1, "too-few-moves": 3}, "follows": []}
+{"netuid": 117, "blocks": [9722984, 9739544], "validators": 15, "possible_copy": 7, "verdicts": {"own-timing": 5, "too-few-moves": 10}, "follows": []}
+{"netuid": 118, "blocks": [9731235, 9739515], "validators": 11, "possible_copy": 10, "verdicts": {"own-timing": 11, "follows": 1}, "follows": [{"validator": 92, "moves": 11, "late_moves": 9, "leader": 139, "verdict": "follows"}]}
+{"netuid": 119, "blocks": [9731237, 9739517], "validators": 12, "possible_copy": 12, "verdicts": {"too-few-moves": 12}, "follows": []}
+{"netuid": 120, "blocks": [9731240, 9739520], "validators": 2, "possible_copy": 0, "verdicts": {"too-few-moves": 2}, "follows": []}
+{"netuid": 121, "blocks": [9731243, 9739523], "validators": 8, "possible_copy": 8, "verdicts": {"too-few-moves": 8}, "follows": []}
+{"netuid": 122, "blocks": [9731246, 9739526], "validators": 7, "possible_copy": 6, "verdicts": {"too-few-moves": 7}, "follows": []}
+{"netuid": 123, "blocks": [9731249, 9739529], "validators": 8, "possible_copy": 5, "verdicts": {"too-few-moves": 8}, "follows": []}
+{"netuid": 124, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 125, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 126, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 127, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}
+{"netuid": 128, "error": "RpcPolicyError(\"RPC endpoint refused the request under its traffic policy: Historical work rate limit exceeded: {'budget': 'historical_references', 'policy': 'historical_work', 'reason': 'budget_exhau"}

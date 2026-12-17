@@ -1,0 +1,13 @@
+$ python watch.py 5 --lag 24
+subnet 5 on archive: 24 snapshots, blocks 9731227 to 9739507
+uid    1  stake  12.1%  moves  21  late  19  follows        leader uid 211
+uid   10  stake   5.6%  moves  19  late   1  own-timing     leader -
+uid   22  stake   0.0%  moves  21  late  19  follows        leader uid 211
+uid   58  stake   6.1%  moves  21  late  19  follows        leader uid 211
+uid   81  stake   0.6%  moves  21  late  19  follows        leader uid 58 and 1 more
+uid  146  stake   0.0%  moves  20  late   0  own-timing     leader -
+uid  211  stake  11.1%  moves  21  late   0  own-timing     leader -
+uid  213  stake   1.2%  moves   7  late   6  follows        leader uid 211
+uid  245  stake   0.1%  moves  22  late  17  own-timing     leader -
+uid  251  stake  63.2%  moves   0  late   0  too-few-moves  leader -
+exit 1

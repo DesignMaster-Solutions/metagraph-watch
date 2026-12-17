@@ -1,14 +1,56 @@
-{"brand": "metagraph-watch · Design Master Solutions LLC · 2026 Bittensor Global Hackathon",
- "voice": "alan", "lang": "en", "bg": "#0f1b2d", "accent": "#16a34a",
+{
+ "brand": "metagraph-watch · Design Master Solutions LLC · 2026 Bittensor Global Hackathon",
+ "voice": "alan",
+ "lang": "en",
+ "bg": "#0f1b2d",
+ "accent": "#f2a33a",
  "out": "demo.mp4",
  "scenes": [
-  {"title": "metagraph-watch", "lines": ["Developer Tools & Infrastructure track", "Flags copied and drifting validator weights on any subnet"],
-   "say": "Hi, I'm Alan. metagraph-watch is a monitoring tool for subnet owners and validators. It reads the on-chain weight matrix and flags validators whose weights look copied, or that drift away from consensus."},
-  {"title": "Real run: subnet 1 on mainnet", "mono_cmd": "cat run-sn1.txt", "mono_cwd": "..",
-   "say": "Here is a real run on subnet one, mainnet, today. Ten validators set weights, and nine of them sit within zero point nine nine nine eight of another validator. Each line shows the closest twin, the similarity to the median consensus, and the flag."},
-  {"title": "Built for cron and CI", "lines": ["Exit code 1 when any validator is flagged", "--json for dashboards and alerts", "Thresholds: --copy-threshold, outlier below 0.5"],
-   "mono_cmd": "uv run --no-project --with pytest python -m pytest -q tests 2>&1 | tail -2", "mono_cwd": "..",
-   "say": "It exits with code one when anything is flagged, so it drops straight into cron or CI, and the json mode feeds dashboards. Unit tests run without network."},
-  {"title": "Limits and next milestone", "lines": ["High similarity is a signal, not proof", "Next: lag analysis per block (who set weights first)", "Then: stake and vtrust context, testnet walkthrough"],
-   "say": "One honest limit: identical weights can come from honest validators running the same scoring. Telling a copier from a twin needs timing, so the next milestone is lag analysis per block, then stake context and a testnet walkthrough. The code is open on GitHub."}
- ]}
+  {
+   "title": "Same weights. Copying, or same code?",
+   "mono_cmd": "cut -c1-96 run-sn1.txt",
+   "mono_cwd": "..",
+   "say": "You own a Bittensor subnet, and nine of your ten validators publish almost the same weights. Are they copying, or just running the same code? This is subnet one on mainnet, and similarity alone cannot tell you."
+  },
+  {
+   "title": "Subnet 5 on mainnet",
+   "shots": [
+    "../docs/sn5-timeline.png"
+   ],
+   "say": "So metagraph-watch looks at time. This is subnet five. Each number is one weight vector. Validator two eleven publishes it first. Validators one, twenty two and fifty eight publish the same vector one step later, again and again. Validator eighty one is two steps behind."
+  },
+  {
+   "title": "How it decides",
+   "lines": [
+    "Reads past weight matrices from a mainnet archive node",
+    "Late = matches what the leader had, after the leader moved on",
+    "Honest twins on a slower clock are not accused",
+    "Too little evidence? It says so"
+   ],
+   "mono_cmd": "uv run --no-project --with pytest python -m pytest -q tests 2>&1 | tail -2",
+   "mono_cwd": "..",
+   "say": "A move only counts as late when the leader has already moved on. Honest validators on a slower clock land on the current vector, so they are not accused. And when there is too little evidence, the tool says exactly that."
+  },
+  {
+   "title": "98 mainnet subnets, measured",
+   "lines": [
+    "853 validators setting weights",
+    "745 look like copies by similarity (87%)",
+    "7 show a consistent delay: subnets 5, 107 and 118"
+   ],
+   "mono_cmd": "grep '\"validator\":' survey.jsonl | cut -c1-96",
+   "mono_cwd": "..",
+   "say": "I ran it on ninety eight mainnet subnets. By similarity, eighty seven percent of the validators look like copies. Only seven of them show a consistent delay. For most of the others, the chain has too few changes to tell, so nobody gets accused."
+  },
+  {
+   "title": "Who it is for, and what comes next",
+   "lines": [
+    "Free CLI for subnet owners: no key, wallet or node",
+    "Next: hosted watch with alerts, paid per subnet",
+    "Evidence, not proof: ask the operator before acting",
+    "github.com/DesignMaster-Solutions/metagraph-watch"
+   ],
+   "say": "The command line tool is free, and needs no key, wallet or node. The paid product will be a hosted watch that alerts the owner. One honest limit: this is evidence, not proof. An honest validator with late data would look the same, so ask before you act."
+  }
+ ]
+}

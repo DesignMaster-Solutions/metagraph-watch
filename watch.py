@@ -44,24 +44,109 @@ def analyze(weights: dict, copy_threshold: float = 0.999, outlier_threshold: flo
     return rows
 
 
-def fetch(netuid: int, network: str) -> dict:
+def lead_lag(snaps: list, threshold: float = 0.999, min_moves: int = 3, min_ratio: float = 0.8) -> list:
+    """Who moved first. `snaps` is a list of weight matrices, oldest first.
+
+    A "move" is a validator publishing a vector that differs from its own previous one.
+    The move is "late" for a leader when the new vector matches what that leader published
+    one snapshot earlier AND the leader has already moved on. An honest twin, even one that
+    updates on a slower clock, lands on the leader's current vector; a copier reading the
+    chain lands on the previous one.
+    """
+    moves, late = {}, {}
+    for prev, cur in zip(snaps, snaps[1:]):
+        for v, w in cur.items():
+            if not w or not prev.get(v):
+                continue
+            moves.setdefault(v, 0)
+            if cosine(prev[v], w) >= threshold:
+                continue
+            moves[v] += 1
+            for o, ow in prev.items():
+                if o != v and ow and cosine(w, ow) >= threshold and cosine(w, cur.get(o) or {}) < threshold:
+                    late[v, o] = late.get((v, o), 0) + 1
+    rows = []
+    for v, n in sorted(moves.items()):
+        # Best leader: most late moves, then the one that follows v back the least.
+        cands = [(c, -late.get((o, v), 0), o) for (f, o), c in late.items() if f == v]
+        c, back, leader = max(cands) if cands else (0, 0, None)
+        tied = sorted(o for n2, b2, o in cands if (n2, b2) == (c, back))
+        if n < min_moves:
+            verdict = "too-few-moves"
+        elif c >= min_moves and c / n >= min_ratio and c > -back:
+            verdict = "follows"
+        else:
+            verdict = "own-timing"
+        rows.append({"validator": v, "moves": n, "late_moves": c, "leader": leader,
+                     "tied_leaders": tied, "verdict": verdict})
+    return rows
+
+
+def connect(network: str):
     import bittensor as bt  # imported lazily so tests run without the SDK
-    return bt.Subtensor(network=network).weights.weights(netuid=netuid)
+    return bt.Subtensor(network=network)
+
+
+def fetch(sub, netuid: int) -> dict:
+    return sub.weights.weights(netuid=netuid)
+
+
+def fetch_history(sub, netuid: int, epochs: int, step: int = None) -> tuple:
+    # A copier waits for the reveal, so its delay is one reveal period: sample at that pace.
+    step = step or (sub.read("subnet_hyperparameters", netuid=netuid)["tempo"]
+                    * (max(1, sub.read("reveal_period", netuid=netuid))
+                       if sub.read("commit_reveal_enabled", netuid=netuid) else 1))
+    head = sub.block
+    blocks = [head - step * i for i in range(epochs - 1, -1, -1)]
+    return blocks, [sub.weights.weights(netuid=netuid, block=b) for b in blocks]
+
+
+def stakes(sub, netuid: int) -> dict:
+    return {n.uid: float(n.total_stake.alpha) for n in sub.neurons.neurons(netuid=netuid)}
+
+
+def print_lag(netuid, network, blocks, rows, stake):
+    total = sum(stake.get(r["validator"], 0.0) for r in rows)
+    print(f"subnet {netuid} on {network}: {len(blocks)} snapshots, blocks {blocks[0]} to {blocks[-1]}")
+    for r in rows:
+        s = stake.get(r["validator"], 0.0)
+        share = f"{s / total:.1%}" if total else "n/a"
+        more = len(r["tied_leaders"]) - 1
+        who = f"uid {r['leader']}" + (f" and {more} more" if more else "") if r["verdict"] == "follows" else "-"
+        print(f"uid {r['validator']:>4}  stake {share:>6}  moves {r['moves']:>3}  late {r['late_moves']:>3}  "
+              f"{r['verdict']:<13}  leader {who}")
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("netuid", type=int)
-    p.add_argument("--network", default="finney", help="finney (mainnet) or test")
+    p.add_argument("--network", help="finney (mainnet), archive or test; default finney, or archive with --lag")
     p.add_argument("--copy-threshold", type=float, default=0.999)
+    p.add_argument("--lag", type=int, metavar="N", help="read N past snapshots and report who moved first")
+    p.add_argument("--step", type=int, help="blocks between snapshots; default is one reveal period of the subnet")
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
-    rows = analyze(fetch(a.netuid, a.network), a.copy_threshold)
+    if a.lag is not None and a.lag < 2:
+        p.error("--lag needs at least 2 snapshots")
+    if a.step is not None and a.step < 1:
+        p.error("--step must be positive")
+    network = a.network or ("archive" if a.lag else "finney")
+    sub = connect(network)
+    if a.lag:
+        blocks, snaps = fetch_history(sub, a.netuid, a.lag, a.step)
+        rows, stake = lead_lag(snaps, a.copy_threshold), stakes(sub, a.netuid)
+        if a.json:
+            json.dump([{**r, "stake": stake.get(r["validator"], 0.0)} for r in rows], sys.stdout, indent=2)
+            print()
+        else:
+            print_lag(a.netuid, network, blocks, rows, stake)
+        return 1 if any(r["verdict"] == "follows" for r in rows) else 0
+    rows = analyze(fetch(sub, a.netuid), a.copy_threshold)
     if a.json:
         json.dump(rows, sys.stdout, indent=2)
         print()
     else:
-        print(f"subnet {a.netuid} on {a.network}: {len(rows)} validators setting weights")
+        print(f"subnet {a.netuid} on {network}: {len(rows)} validators setting weights")
         for r in rows:
             print(f"uid {r['validator']:>4}  miners {r['miners']:>4}  closest uid {r['closest_peer']!s:>4} "
                   f"sim {r['peer_similarity']:.4f}  consensus {r['consensus_similarity']:.4f}  {' '.join(r['flags'])}")
