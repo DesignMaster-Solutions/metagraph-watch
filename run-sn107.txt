@@ -1,4 +1,4 @@
-$ python watch.py 107 --lag 24 --when 43
+$ python watch.py 107 --lag 24 --end 9740389 --when 43
 subnet 107 on archive: 24 snapshots, blocks 9732109 to 9740389
 uid    0  stake  68.1%  moves  23  late   0  own-timing     leader -
 uid    2  stake   1.3%  moves  23  late   0  own-timing     leader -

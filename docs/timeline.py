@@ -1,4 +1,4 @@
-"""Draws docs/sn5-timeline.svg: which weight vector each validator published, epoch by epoch.
+"""Draws docs/sn<netuid>-timeline.svg: which weight vector each validator published, epoch by epoch.
 
     uv run --no-project --python 3.12 --with bittensor python docs/timeline.py 107 58 0 4 33 43
 """
@@ -8,7 +8,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from watch import EXACT, connect, cosine, fetch_history  # noqa: E402
+from watch import connect, fetch_history, same_vector  # noqa: E402
 
 netuid, uids = int(sys.argv[1]), [int(u) for u in sys.argv[2:]]
 COLS = 12
@@ -17,7 +17,7 @@ known, grid = [], {}
 for i, snap in enumerate(snaps):
     for u in uids:  # the first uid is the leader, so it names a new vector before anyone else
         w = snap.get(u) or {}
-        hit = next((n for n, k in enumerate(known) if cosine(w, k) >= EXACT), None)
+        hit = next((n for n, k in enumerate(known) if same_vector(w, k)), None)
         if hit is None:
             known.append(w)
             hit = len(known) - 1

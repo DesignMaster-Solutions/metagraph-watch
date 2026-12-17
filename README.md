@@ -24,21 +24,25 @@ epoch earlier and had already replaced. The exact blocks of the last three:
 A validator that scores honestly but always finishes a round late would leave the same trace. Only the subnet owner
 can tell the two apart, and this table is what to ask the operator about.
 
-**Subnet 5** ([full run](run-sn5.txt)) stays just under the line: uid 245 published uid 211's old vector, identical
-over 245 miners, in 18 of 23 changes (78%, the rule asks for 80%), and in the last three it sent its weights 4 or 5
-blocks after that vector became public. The tool prints the count and does not call it `follows`.
+**Subnet 5** ([full run](run-sn5.txt)): uids 1, 22, 58 and 245 changed their weights 23 times each, and all 23 times
+published the vector uid 211 had already replaced. Uid 213 did it in 6 of 6. In the last three changes uid 245 sent its
+weights 4 or 5 blocks after that vector became public. We asked the subnet owner what it means
+([issue](https://github.com/hone-subnet-org/hone-subnet/issues/31)).
 
-**Subnet 118** also stays under it: uids 28, 34, 72 and 187 did the same in 12 of 17 changes.
+**Subnet 118** ([full run](run-sn118.txt)) stays under the line: uids 28, 34, 72 and 187 did the same in 12 of 17
+changes (71%, the rule asks for 80%). The tool prints the count and does not call it `follows`.
 
 Subnets 5 and 107 have commit-reveal on, with a reveal period of one epoch. Commit-reveal does not stop copying, it
 makes the copy late, and that delay is what the timing check looks for.
 
-**Survey of mainnet.** Being measured again with the stricter rule described below; the previous numbers were withdrawn.
+**Survey of mainnet.** Withdrawn until it is measured again with the rule described below.
 
-**Correction, 17 Dec 2026.** The first version of the timing check accepted a vector that was 0.999 similar to the
-old one. On subnets where weights decay by rank, honest validators are that close to each other, so the check was too
-easy to trip: it named 7 validators on subnets 5, 107 and 118. It now asks for the identical vector. Of those 7, only
-uid 43 on subnet 107 is still flagged.
+**Correction, 17 Dec 2026.** The first version of the timing check accepted a vector that was 0.999 similar to the old
+one. Where weights decay by rank, honest validators are that close to each other, so the check was too easy to trip. It
+now asks for the identical vector. Of the 7 validators first named, uid 81 on subnet 5 and uid 92 on subnet 118 are no
+longer flagged; uids 1, 22, 58 and 213 on subnet 5 and uid 43 on subnet 107 still are, and uid 245 on subnet 5 is new.
+For about an hour that day this page said only uid 43 was left. That was wrong too: when a miner's uid is re-registered,
+the chain clears its weight in every vector at once, and the strict comparison missed copies made across that moment.
 
 **Subnet 1** is the other case: 9 of 10 validators look like copies by similarity ([run](run-sn1.txt)), and the
 timing check answers `too-few-moves` for all of them ([run](run-sn1-lag.txt)). Nobody should be accused on that.
@@ -56,7 +60,7 @@ uv run --no-project --with pytest python -m pytest -q tests                     
 ```
 
 Add `--json` for machine-readable output and `--step N` to change the blocks between snapshots (default: one reveal
-period of the subnet).
+period of the subnet). `--end BLOCK` repeats a published run on the same window.
 Exit code is 1 when something is flagged, so it can run from cron or CI.
 
 ## How it decides
@@ -65,8 +69,9 @@ Exit code is 1 when something is flagged, so it can run from cron or CI.
 validator, `outlier` below 0.5 against the median.
 
 **Timing** (`--lag N`): a *move* is a validator publishing a vector that differs from its own previous one. A move is
-*late* when the new vector is identical to what another validator had one snapshot earlier **and that validator has already
-moved on**. The second half matters: without it, honest validators on a slower clock would be accused (on subnet 80
+*late* when the new vector is identical, over the miners both have, to what another validator had one snapshot earlier **and that validator has already
+moved on**. Up to 5% of the miners may be missing on one side, because a re-registered uid loses its weight in every
+vector at once. The second half matters: without it, honest validators on a slower clock would be accused (on subnet 80
 it would have accused validators that were only updating at a different hour).
 
 **Exact blocks** (`--when UID`, with `--lag`): for the last three late moves of one validator, the block where each side

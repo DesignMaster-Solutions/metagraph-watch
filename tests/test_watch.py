@@ -108,3 +108,19 @@ def test_near_but_not_identical_old_vector_is_not_following():
     assert {r["validator"]: r["late_moves"] for r in lead_lag(snaps)} == {1: 0, 2: 0}
     snaps = [{1: lead[i + 1], 2: lead[i]} for i in range(4)]
     assert {r["validator"]: r["verdict"] for r in lead_lag(snaps)}[2] == "follows"
+
+
+def test_miner_replaced_between_two_snapshots_does_not_hide_a_copy():
+    # When a uid is re-registered the chain zeroes its weight in every vector at once (subnet 5, uid 171, 17 Dec 2026).
+    lead = [{m: 1.0 + (m * (i + 3)) % 7 for m in range(100)} for i in range(6)]
+    drop = lambda w, i: {m: v for m, v in w.items() if m != i}
+    snaps = [{1: lead[i + 1], 2: drop(lead[i], i)} for i in range(5)]  # a different miner leaves every epoch
+    assert {r["validator"]: r["verdict"] for r in lead_lag(snaps)} == {1: "own-timing", 2: "follows"}
+    # the clearing itself is not a move by anybody
+    assert [r["moves"] for r in lead_lag([{1: lead[0], 2: lead[0]}, {1: drop(lead[0], 5), 2: drop(lead[0], 5)}])] == [0, 0]
+
+
+def test_short_vectors_with_a_different_miner_are_not_the_same():
+    from watch import same_vector
+    assert not same_vector({10: 1.0}, {10: 0.5, 11: 0.5})
+    assert not same_vector({}, {})

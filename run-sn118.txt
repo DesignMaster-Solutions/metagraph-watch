@@ -1,0 +1,14 @@
+$ python watch.py 118 --lag 24 --end 9740389
+subnet 118 on archive: 24 snapshots, blocks 9732109 to 9740389
+uid    0  stake  30.6%  moves  17  late   0  own-timing     leader -
+uid   28  stake   0.0%  moves  17  late  12  own-timing     leader -
+uid   34  stake   0.3%  moves  17  late  12  own-timing     leader -
+uid   45  stake   0.2%  moves  18  late   0  own-timing     leader -
+uid   54  stake  16.6%  moves  17  late   0  own-timing     leader -
+uid   70  stake   2.2%  moves  17  late   0  own-timing     leader -
+uid   71  stake   0.2%  moves  17  late   0  own-timing     leader -
+uid   72  stake  49.9%  moves  17  late  12  own-timing     leader -
+uid   92  stake   0.0%  moves   9  late   7  own-timing     leader -
+uid  139  stake   0.0%  moves  17  late   0  own-timing     leader -
+uid  187  stake   0.0%  moves  17  late  12  own-timing     leader -
+uid  249  stake   0.0%  moves  15  late  10  own-timing     leader -

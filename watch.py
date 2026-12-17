@@ -12,17 +12,25 @@ import statistics
 import sys
 
 
-# Cosine of a vector with itself, up to float noise. Timing needs the same vector, not a similar one: where weights
-# decay by rank, honest validators are above 0.999 of each other.
-EXACT = 1 - 1e-9
-
-
 def cosine(a: dict, b: dict) -> float:
     keys = a.keys() | b.keys()
     dot = sum(a.get(k, 0.0) * b.get(k, 0.0) for k in keys)
     na = math.sqrt(sum(v * v for v in a.values()))
     nb = math.sqrt(sum(v * v for v in b.values()))
     return dot / (na * nb) if na and nb else 0.0
+
+
+def same_vector(a: dict, b: dict) -> bool:
+    """Identical weights, not similar ones: with rank-based weights, honest validators are above 0.999 of each other.
+
+    Up to 5% of the miners may be missing on one side: when a uid is re-registered the chain zeroes its weight in
+    every vector at once, so an exact copy taken before that stops matching on that one entry.
+    """
+    a, b = ({k: v for k, v in w.items() if v} for w in (a or {}, b or {}))
+    common = a.keys() & b.keys()
+    if not common or len(a.keys() ^ b.keys()) > 0.05 * max(len(a), len(b)):
+        return False
+    return cosine({k: a[k] for k in common}, {k: b[k] for k in common}) >= 1 - 1e-9
 
 
 def consensus(weights: dict) -> dict:
@@ -49,7 +57,7 @@ def analyze(weights: dict, copy_threshold: float = 0.999, outlier_threshold: flo
     return rows
 
 
-def lead_lag(snaps: list, threshold: float = EXACT, min_moves: int = 3, min_ratio: float = 0.8) -> list:
+def lead_lag(snaps: list, min_moves: int = 3, min_ratio: float = 0.8) -> list:
     """Who moved first. `snaps` is a list of weight matrices, oldest first.
 
     A "move" is a validator publishing a vector that differs from its own previous one.
@@ -64,11 +72,11 @@ def lead_lag(snaps: list, threshold: float = EXACT, min_moves: int = 3, min_rati
             if not w or not prev.get(v):
                 continue
             moves.setdefault(v, 0)
-            if cosine(prev[v], w) >= threshold:
+            if same_vector(prev[v], w):
                 continue
             moves[v] += 1
             for o, ow in prev.items():
-                if o != v and ow and cosine(w, ow) >= threshold and cosine(w, cur.get(o) or {}) < threshold:
+                if o != v and same_vector(w, ow) and not same_vector(w, cur.get(o)):
                     late[v, o] = late.get((v, o), 0) + 1
     rows = []
     for v, n in sorted(moves.items()):
@@ -96,12 +104,12 @@ def fetch(sub, netuid: int) -> dict:
     return sub.weights.weights(netuid=netuid)
 
 
-def fetch_history(sub, netuid: int, epochs: int, step: int = None) -> tuple:
+def fetch_history(sub, netuid: int, epochs: int, step: int = None, end: int = None) -> tuple:
     # A copier waits for the reveal, so its delay is one reveal period: sample at that pace.
     step = step or (sub.read("subnet_hyperparameters", netuid=netuid)["tempo"]
                     * (max(1, sub.read("reveal_period", netuid=netuid))
                        if sub.read("commit_reveal_enabled", netuid=netuid) else 1))
-    head = sub.block
+    head = end or sub.block
     blocks = [head - step * i for i in range(epochs - 1, -1, -1)]
     return blocks, [sub.weights.weights(netuid=netuid, block=b) for b in blocks]
 
@@ -118,14 +126,10 @@ def first_block(test, lo: int, hi: int) -> int:
     return hi
 
 
-def timeline(sub, netuid: int, uid: int, leader: int, blocks: list, snaps: list, last: int = 3,
-             threshold: float = EXACT) -> list:
+def timeline(sub, netuid: int, uid: int, leader: int, blocks: list, snaps: list, last: int = 3) -> list:
     """Exact blocks behind the last late moves of `uid`: when each side sent the vector and when it became public."""
-    def same(a, b):
-        return cosine(a or {}, b or {}) >= threshold
-
     def shows(who, vector):
-        return lambda block: same(sub.weights.weights(netuid=netuid, block=block).get(who), vector)
+        return lambda block: same_vector(sub.weights.weights(netuid=netuid, block=block).get(who), vector)
 
     def sent(who, public):  # last weight commit before the vector became public
         return next(n.last_update for n in sub.at(public - 1).neurons.neurons(netuid=netuid) if n.uid == who)
@@ -134,8 +138,9 @@ def timeline(sub, netuid: int, uid: int, leader: int, blocks: list, snaps: list,
     for i in range(len(snaps) - 1, 1, -1):
         older, prev, cur = snaps[i - 2], snaps[i - 1], snaps[i]
         w = cur.get(uid)
-        late = w and not same(prev.get(uid), w) and same(prev.get(leader), w) and not same(cur.get(leader), w)
-        if not late or same(older.get(leader), w):  # the leader published it before the window we hold
+        late = w and not same_vector(prev.get(uid), w) and same_vector(prev.get(leader), w) \
+            and not same_vector(cur.get(leader), w)
+        if not late or same_vector(older.get(leader), w):  # the leader published it before the window we hold
             continue
         lead = first_block(shows(leader, w), blocks[i - 2], blocks[i - 1])
         own = first_block(shows(uid, w), blocks[i - 1], blocks[i])
@@ -170,10 +175,10 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("netuid", type=int)
     p.add_argument("--network", help="finney (mainnet), archive or test; default finney, or archive with --lag")
-    p.add_argument("--copy-threshold", type=float,
-                   help="cosine at which two vectors count as the same; default 0.999, or identical with --lag")
+    p.add_argument("--copy-threshold", type=float, default=0.999)
     p.add_argument("--lag", type=int, metavar="N", help="read N past snapshots and report who moved first")
     p.add_argument("--step", type=int, help="blocks between snapshots; default is one reveal period of the subnet")
+    p.add_argument("--end", type=int, metavar="BLOCK", help="with --lag: last snapshot, to repeat a published run")
     p.add_argument("--when", type=int, metavar="UID",
                    help="with --lag: exact blocks of the last 3 late moves of this validator")
     p.add_argument("--json", action="store_true")
@@ -187,16 +192,15 @@ def main(argv=None) -> int:
     network = a.network or ("archive" if a.lag else "finney")
     sub = connect(network)
     if a.lag:
-        blocks, snaps = fetch_history(sub, a.netuid, a.lag, a.step)
-        rows, stake = lead_lag(snaps, a.copy_threshold or EXACT), stakes(sub, a.netuid)
+        blocks, snaps = fetch_history(sub, a.netuid, a.lag, a.step, a.end)
+        rows, stake = lead_lag(snaps), stakes(sub, a.netuid)
         row = next((r for r in rows if r["validator"] == a.when and r["leader"] is not None), None)
         if a.when is not None and not row:
             p.error(f"uid {a.when} has no late move in this window")
         if row and sub.read("commit_reveal_enabled", netuid=a.netuid) and sub.read("reveal_period", netuid=a.netuid) > 1:
             p.error("--when supports a reveal period of one epoch only: longer ones have several commits in flight")
         if row:
-            row["timeline"] = timeline(sub, a.netuid, a.when, row["leader"], blocks, snaps,
-                                       threshold=a.copy_threshold or EXACT)
+            row["timeline"] = timeline(sub, a.netuid, a.when, row["leader"], blocks, snaps)
         if a.json:
             json.dump([{**r, "stake": stake.get(r["validator"], 0.0)} for r in rows], sys.stdout, indent=2)
             print()
@@ -205,7 +209,7 @@ def main(argv=None) -> int:
             if row:
                 print_timeline(a.when, row["leader"], row["timeline"])
         return 1 if any(r["verdict"] == "follows" for r in rows) else 0
-    rows = analyze(fetch(sub, a.netuid), a.copy_threshold or 0.999)
+    rows = analyze(fetch(sub, a.netuid), a.copy_threshold)
     if a.json:
         json.dump(rows, sys.stdout, indent=2)
         print()
