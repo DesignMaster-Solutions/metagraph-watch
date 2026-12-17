@@ -32,7 +32,8 @@ cost grows with the number of subnets watched.
 
 ## Where it stands today
 
-Built: similarity check, lag check, stake share, JSON output, mainnet survey, unit tests that run offline.
+Built: similarity check, lag check, stake share, JSON output, exact blocks of each late change, unit tests that run offline.
+In progress: the mainnet survey, being measured again with the corrected timing rule.
 Not built: the hosted watch, alerts, billing. No customers yet.
 
 ## Roadmap

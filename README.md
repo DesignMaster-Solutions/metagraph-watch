@@ -5,7 +5,7 @@ copying or just running the same code.** Similarity cannot tell. Timing can help
 matrices from mainnet and shows who keeps publishing a vector somebody else has already abandoned.
 
 Entry for the **2026 Bittensor Global Hackathon** (HackQuest), track **Developer Tools & Infrastructure**
-(monitoring and analytics). [95-second video](https://youtu.be/s5vTtXSw50Y). Pitch and go-to-market: [PITCH.md](PITCH.md).
+(monitoring and analytics). [109-second video](https://youtu.be/d4ytn9gGTe0). Pitch and go-to-market: [PITCH.md](PITCH.md).
 
 ## What it found on mainnet
 
@@ -44,8 +44,9 @@ longer flagged; uids 1, 22, 58 and 213 on subnet 5 and uid 43 on subnet 107 stil
 For 14 minutes that day this page said only uid 43 was left. That was wrong too: when a miner's uid is re-registered,
 the chain clears its weight in every vector at once, and the strict comparison missed copies made across that moment.
 
-**Subnet 1** is the other case: 9 of 10 validators look like copies by similarity ([run](run-sn1.txt)), and the
-timing check answers `too-few-moves` for all of them ([run](run-sn1-lag.txt)). Nobody should be accused on that.
+**Subnet 1** is the other case: 9 of 10 validators look like copies by similarity ([run](run-sn1.txt)). Over 24 epochs
+those nine changed their weights 18 to 21 times each, and none of them trails one leader in 80% of the changes
+([run](run-sn1-lag.txt)). Nobody should be accused on that.
 
 ## Run it
 
@@ -60,7 +61,8 @@ uv run --no-project --with pytest python -m pytest -q tests                     
 ```
 
 Add `--json` for machine-readable output and `--step N` to change the blocks between snapshots (default: one reveal
-period of the subnet). `--end BLOCK` repeats a published run on the same window.
+period of the subnet). `--end BLOCK` repeats a published run on the same window. The public archive node limits how much
+history one address can read: when that happens the tool says so, waits and goes on.
 Exit code is 1 when something is flagged, so it can run from cron or CI.
 
 ## How it decides

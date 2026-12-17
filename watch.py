@@ -10,6 +10,7 @@ import json
 import math
 import statistics
 import sys
+import time
 
 
 def cosine(a: dict, b: dict) -> float:
@@ -100,6 +101,18 @@ def connect(network: str):
     return bt.Subtensor(network=network)
 
 
+def patient(read, tries: int = 30, wait: int = 20):
+    """Run a historical read, waiting while the public archive node says our read budget is used up."""
+    for left in range(tries - 1, -1, -1):
+        try:
+            return read()
+        except Exception as e:  # the SDK does not export this error class, so match the node's own reason
+            if "budget_exhausted" not in str(e) or not left:
+                raise
+            print("archive node is rate limiting, waiting...", file=sys.stderr)
+            time.sleep(wait)
+
+
 def fetch(sub, netuid: int) -> dict:
     return sub.weights.weights(netuid=netuid)
 
@@ -111,7 +124,7 @@ def fetch_history(sub, netuid: int, epochs: int, step: int = None, end: int = No
                        if sub.read("commit_reveal_enabled", netuid=netuid) else 1))
     head = end or sub.block
     blocks = [head - step * i for i in range(epochs - 1, -1, -1)]
-    return blocks, [sub.weights.weights(netuid=netuid, block=b) for b in blocks]
+    return blocks, [patient(lambda: sub.weights.weights(netuid=netuid, block=b)) for b in blocks]
 
 
 def stakes(sub, netuid: int) -> dict:
@@ -129,10 +142,11 @@ def first_block(test, lo: int, hi: int) -> int:
 def timeline(sub, netuid: int, uid: int, leader: int, blocks: list, snaps: list, last: int = 3) -> list:
     """Exact blocks behind the last late moves of `uid`: when each side sent the vector and when it became public."""
     def shows(who, vector):
-        return lambda block: same_vector(sub.weights.weights(netuid=netuid, block=block).get(who), vector)
+        return lambda block: same_vector(patient(lambda: sub.weights.weights(netuid=netuid, block=block)).get(who), vector)
 
     def sent(who, public):  # last weight commit before the vector became public
-        return next(n.last_update for n in sub.at(public - 1).neurons.neurons(netuid=netuid) if n.uid == who)
+        return next(n.last_update for n in patient(lambda: sub.at(public - 1).neurons.neurons(netuid=netuid))
+                    if n.uid == who)
 
     rows = []
     for i in range(len(snaps) - 1, 1, -1):

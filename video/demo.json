@@ -10,37 +10,68 @@
    "title": "Same weights. Copying, or same code?",
    "mono_cmd": "cut -c1-96 run-sn1.txt",
    "mono_cwd": "..",
-   "say": "You own a Bittensor subnet, and nine of your ten validators publish almost the same weights. Are they copying, or just running the same code? This is subnet one on mainnet, and similarity alone cannot tell you."
+   "say": "You own a Bittensor subnet, and nine of your ten validators publish almost the same weights. Are they copying, or running the same code? Similarity alone cannot tell you."
   },
   {
-   "title": "Subnet 5 on mainnet",
+   "title": "Look at time: late in 23 of 23 changes",
    "shots": [
-    "../docs/sn5-timeline.png"
+    "../docs/sn107-timeline.png"
    ],
-   "say": "So metagraph-watch looks at time. This is subnet five. Each number is one weight vector. Validator two eleven publishes it first. Validators one, twenty two and fifty eight publish the same vector one step later, again and again. Validator eighty one is two steps behind."
+   "say": "So metagraph-watch looks at time. This is subnet one hundred and seven. Each number is one weight vector. Validator fifty eight publishes it first. Validator forty three publishes the identical vector one step later, in twenty three changes out of twenty three.",
+   "lines": [
+    "Subnet 107, Bittensor mainnet",
+    "uid 58 publishes first",
+    "uid 43: identical vector, one",
+    "step late, 23 of 23 times",
+    "17.4% of the active stake"
+   ]
+  },
+  {
+   "title": "The exact blocks to ask about",
+   "say": "And it prints the exact blocks. Validator forty three sent each vector about three hundred and twenty blocks after it was already public. That is what you take to the operator.",
+   "mono": [
+    "$ python watch.py 107 --lag 24 --when 43",
+    "",
+    "uid   58  stake   1.6%  moves  23  late   0  own-timing     leader -",
+    "uid   43  stake  17.4%  moves  23  late  23  follows        leader uid 58 and 6 more",
+    "",
+    "  uid 58 sent 9738912, public 9739080",
+    "      uid 43 sent 9739404 (+324 from public), public 9739440",
+    "  uid 58 sent 9739271, public 9739440",
+    "      uid 43 sent 9739763 (+323 from public), public 9739800",
+    "  uid 58 sent 9739636, public 9739800",
+    "      uid 43 sent 9740124 (+324 from public), public 9740160"
+   ]
   },
   {
    "title": "How it decides",
    "lines": [
     "Reads past weight matrices from a mainnet archive node",
-    "Late = matches what the leader had, after the leader moved on",
+    "Late = identical to what the leader had, after the leader moved on",
     "Honest twins on a slower clock are not accused",
     "Too little evidence? It says so"
    ],
    "mono_cmd": "uv run --no-project --with pytest python -m pytest -q tests 2>&1 | tail -2",
    "mono_cwd": "..",
-   "say": "A move only counts as late when the leader has already moved on. Honest validators on a slower clock land on the current vector, so they are not accused. And when there is too little evidence, the tool says exactly that."
+   "say": "A change is late only when the leader has already moved on. Honest validators on a slower clock land on the current vector, so they are not accused. And when there is too little evidence, the tool says exactly that."
   },
   {
-   "title": "98 mainnet subnets, measured",
-   "lines": [
-    "853 validators setting weights",
-    "745 look like copies by similarity (87%)",
-    "7 show a consistent delay: subnets 5, 107 and 118"
+   "title": "Subnet 5: five validators, one leader",
+   "mono": [
+    "$ python watch.py 5 --lag 24",
+    "",
+    "uid    1  stake  12.1%  moves  23  late  23  follows        leader uid 211",
+    "uid   10  stake   5.6%  moves  21  late   0  own-timing     leader -",
+    "uid   22  stake   0.0%  moves  23  late  23  follows        leader uid 211",
+    "uid   58  stake   6.1%  moves  23  late  23  follows        leader uid 211",
+    "uid   81  stake   0.6%  moves  22  late   0  own-timing     leader -",
+    "uid  146  stake   0.0%  moves  23  late   0  own-timing     leader -",
+    "uid  211  stake  11.1%  moves  23  late   0  own-timing     leader -",
+    "uid  213  stake   1.2%  moves   6  late   6  follows        leader uid 211",
+    "uid  245  stake   0.1%  moves  23  late  23  follows        leader uid 211",
+    "uid  251  stake  63.2%  moves   0  late   0  too-few-moves  leader -"
    ],
-   "mono_cmd": "grep '\"validator\":' survey.jsonl | cut -c1-96",
-   "mono_cwd": "..",
-   "say": "I ran it on ninety eight mainnet subnets. By similarity, eighty seven percent of the validators look like copies. Only seven of them show a consistent delay. For most of the others, the chain has too few changes to tell, so nobody gets accused."
+   "say": "This is subnet five. Here, five validators keep publishing the vector that validator two eleven has already replaced. Four of them did it in every one of twenty three changes. The others are not accused, even when their weights look almost the same. I asked the subnet owner what it means, in public."
   },
   {
    "title": "Who it is for, and what comes next",

@@ -124,3 +124,21 @@ def test_short_vectors_with_a_different_miner_are_not_the_same():
     from watch import same_vector
     assert not same_vector({10: 1.0}, {10: 0.5, 11: 0.5})
     assert not same_vector({}, {})
+
+
+def test_read_waits_when_the_public_node_is_out_of_budget_and_raises_anything_else(monkeypatch):
+    import pytest
+    import watch
+    waits, answers = [], [RuntimeError("budget_exhausted"), RuntimeError("budget_exhausted"), {1: {2: 1.0}}]
+    monkeypatch.setattr(watch.time, "sleep", waits.append)
+
+    def call(result=answers):
+        r = result.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+    assert watch.patient(call) == {1: {2: 1.0}} and len(waits) == 2
+    with pytest.raises(RuntimeError, match="no such subnet"):
+        watch.patient(lambda: call([RuntimeError("no such subnet")]))
+    with pytest.raises(RuntimeError, match="budget_exhausted"):  # gives up instead of waiting forever
+        watch.patient(lambda: call([RuntimeError("budget_exhausted")]))

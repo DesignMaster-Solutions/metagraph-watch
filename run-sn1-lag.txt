@@ -1,13 +1,13 @@
-$ python watch.py 1 --lag 24
-subnet 1 on archive: 24 snapshots, blocks 9737245 to 9739522
-uid   26  stake   0.4%  moves   0  late   0  too-few-moves  leader -
-uid   28  stake   0.8%  moves   0  late   0  too-few-moves  leader -
-uid   30  stake   0.0%  moves   0  late   0  too-few-moves  leader -
-uid   52  stake   1.0%  moves   0  late   0  too-few-moves  leader -
-uid  138  stake  18.4%  moves   0  late   0  too-few-moves  leader -
-uid  203  stake   0.0%  moves   0  late   0  too-few-moves  leader -
-uid  226  stake   2.0%  moves   0  late   0  too-few-moves  leader -
+$ python watch.py 1 --lag 24 --end 9740389
+subnet 1 on archive: 24 snapshots, blocks 9738112 to 9740389
+uid   26  stake   0.4%  moves  19  late   0  own-timing     leader -
+uid   28  stake   0.8%  moves  20  late  13  own-timing     leader -
+uid   30  stake   0.0%  moves  20  late   0  own-timing     leader -
+uid   52  stake   1.0%  moves  20  late   1  own-timing     leader -
+uid  138  stake  18.4%  moves  20  late  10  own-timing     leader -
+uid  203  stake   0.0%  moves  18  late  11  own-timing     leader -
+uid  226  stake   2.0%  moves  21  late   4  own-timing     leader -
 uid  248  stake   2.9%  moves   0  late   0  too-few-moves  leader -
-uid  252  stake  73.9%  moves   0  late   0  too-few-moves  leader -
-uid  253  stake   0.6%  moves   0  late   0  too-few-moves  leader -
+uid  252  stake  73.9%  moves  20  late   0  own-timing     leader -
+uid  253  stake   0.6%  moves  21  late   2  own-timing     leader -
 exit 0
