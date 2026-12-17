@@ -1,13 +1,17 @@
-$ python watch.py 107 --lag 24
-subnet 107 on archive: 24 snapshots, blocks 9731227 to 9739507
-uid    0  stake  67.3%  moves  23  late   0  own-timing     leader -
-uid    2  stake   1.3%  moves  22  late   0  own-timing     leader -
+$ python watch.py 107 --lag 24 --when 43
+subnet 107 on archive: 24 snapshots, blocks 9732109 to 9740389
+uid    0  stake  68.1%  moves  23  late   0  own-timing     leader -
+uid    2  stake   1.3%  moves  23  late   0  own-timing     leader -
 uid    4  stake   1.4%  moves  23  late   0  own-timing     leader -
 uid    7  stake   0.5%  moves  23  late   0  own-timing     leader -
 uid   28  stake   0.0%  moves   0  late   0  too-few-moves  leader -
-uid   31  stake   1.7%  moves  22  late   0  own-timing     leader -
-uid   33  stake   6.0%  moves  23  late   0  own-timing     leader -
-uid   43  stake  18.4%  moves  23  late  23  follows        leader uid 58 and 5 more
+uid   31  stake   1.7%  moves  23  late   0  own-timing     leader -
+uid   33  stake   6.1%  moves  23  late   0  own-timing     leader -
+uid   43  stake  17.4%  moves  23  late  23  follows        leader uid 58 and 6 more
 uid   50  stake   2.0%  moves  23  late   0  own-timing     leader -
 uid   58  stake   1.6%  moves  23  late   0  own-timing     leader -
-exit 1
+
+uid 43 against uid 58, last 3 late moves, exact blocks (12 s each)
+  uid 58 sent 9738912, public 9739080  |  uid 43 sent 9739404 (+324 from public), public 9739440
+  uid 58 sent 9739271, public 9739440  |  uid 43 sent 9739763 (+323 from public), public 9739800
+  uid 58 sent 9739636, public 9739800  |  uid 43 sent 9740124 (+324 from public), public 9740160

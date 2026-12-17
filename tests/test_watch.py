@@ -68,3 +68,43 @@ def test_leader_tied_with_a_group_is_reported_as_a_group():
                     {1: 12, 2: 12, 3: 12, 4: 11}, {1: 13, 2: 13, 3: 13, 4: 12})
     row = {r["validator"]: r for r in lead_lag(snaps)}[4]
     assert row["verdict"] == "follows" and row["leader"] == 3 and row["tied_leaders"] == [1, 2, 3]
+
+
+class _Chain:
+    """Epochs of 10 blocks. uid 1 sends at 5 and is shown at 10; uid 2 sends uid 1's old vector at 13, shown at 20."""
+
+    def _weights(self, netuid, block):
+        e = block // 10
+        return {1: {100 + e: 1.0}, 2: {99 + e: 1.0}}
+
+    def _neurons(self, block):
+        from types import SimpleNamespace as N
+        sent = lambda offset: (block - offset) // 10 * 10 + offset
+        return [N(uid=1, last_update=sent(5)), N(uid=2, last_update=sent(3))]
+
+    def __init__(self):
+        from types import SimpleNamespace as N
+        self.weights = N(weights=self._weights)
+        self.at = lambda block: N(neurons=N(neurons=lambda netuid: self._neurons(block)))
+
+
+def test_timeline_gives_exact_blocks_of_the_last_late_moves():
+    from watch import timeline
+    chain, blocks = _Chain(), [8, 18, 28, 38]
+    snaps = [chain._weights(0, b) for b in blocks]
+    assert timeline(chain, 0, 2, 1, blocks, snaps, last=1) == [
+        {"leader_sent": 15, "leader_public": 20, "follower_sent": 23, "follower_public": 30}]
+    assert len(timeline(chain, 0, 2, 1, blocks, snaps, last=9)) == 2  # the first late move has no known start
+    assert timeline(chain, 0, 1, 2, blocks, snaps) == []  # the leader is never late
+
+
+def test_near_but_not_identical_old_vector_is_not_following():
+    # Rank-decay subnets: honest validators sit above 0.999 of each other without sharing a vector.
+    base = {m: 0.995 ** m for m in range(200)}
+    lead = [{**base, i: 0.3} for i in range(5)]
+    near = [{**v, 150: v[150] * 1.02} for v in lead]
+    snaps = [{1: lead[i + 1], 2: near[i]} for i in range(4)]
+    assert cosine(near[0], lead[0]) > 0.999
+    assert {r["validator"]: r["late_moves"] for r in lead_lag(snaps)} == {1: 0, 2: 0}
+    snaps = [{1: lead[i + 1], 2: lead[i]} for i in range(4)]
+    assert {r["validator"]: r["verdict"] for r in lead_lag(snaps)}[2] == "follows"

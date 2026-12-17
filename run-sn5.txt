@@ -1,13 +1,17 @@
-$ python watch.py 5 --lag 24
-subnet 5 on archive: 24 snapshots, blocks 9731227 to 9739507
-uid    1  stake  12.1%  moves  21  late  19  follows        leader uid 211
-uid   10  stake   5.6%  moves  19  late   1  own-timing     leader -
-uid   22  stake   0.0%  moves  21  late  19  follows        leader uid 211
-uid   58  stake   6.1%  moves  21  late  19  follows        leader uid 211
-uid   81  stake   0.6%  moves  21  late  19  follows        leader uid 58 and 1 more
-uid  146  stake   0.0%  moves  20  late   0  own-timing     leader -
-uid  211  stake  11.1%  moves  21  late   0  own-timing     leader -
-uid  213  stake   1.2%  moves   7  late   6  follows        leader uid 211
-uid  245  stake   0.1%  moves  22  late  17  own-timing     leader -
+$ python watch.py 5 --lag 24 --when 245
+subnet 5 on archive: 24 snapshots, blocks 9732109 to 9740389
+uid    1  stake  12.1%  moves  23  late  13  own-timing     leader -
+uid   10  stake   5.6%  moves  22  late   0  own-timing     leader -
+uid   22  stake   0.0%  moves  23  late  13  own-timing     leader -
+uid   58  stake   6.1%  moves  23  late  12  own-timing     leader -
+uid   81  stake   0.6%  moves  22  late   0  own-timing     leader -
+uid  146  stake   0.0%  moves  23  late   0  own-timing     leader -
+uid  211  stake  11.1%  moves  23  late   0  own-timing     leader -
+uid  213  stake   1.2%  moves  13  late   2  own-timing     leader -
+uid  245  stake   0.1%  moves  23  late  18  own-timing     leader -
 uid  251  stake  63.2%  moves   0  late   0  too-few-moves  leader -
-exit 1
+
+uid 245 against uid 211, last 3 late moves, exact blocks (12 s each)
+  uid 211 sent 9738977, public 9739190  |  uid 245 sent 9739195 (+5 from public), public 9739550
+  uid 211 sent 9739435, public 9739550  |  uid 245 sent 9739555 (+5 from public), public 9739910
+  uid 211 sent 9739900, public 9739910  |  uid 245 sent 9739914 (+4 from public), public 9740270

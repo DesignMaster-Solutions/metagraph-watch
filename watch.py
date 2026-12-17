@@ -12,6 +12,11 @@ import statistics
 import sys
 
 
+# Cosine of a vector with itself, up to float noise. Timing needs the same vector, not a similar one: where weights
+# decay by rank, honest validators are above 0.999 of each other.
+EXACT = 1 - 1e-9
+
+
 def cosine(a: dict, b: dict) -> float:
     keys = a.keys() | b.keys()
     dot = sum(a.get(k, 0.0) * b.get(k, 0.0) for k in keys)
@@ -44,7 +49,7 @@ def analyze(weights: dict, copy_threshold: float = 0.999, outlier_threshold: flo
     return rows
 
 
-def lead_lag(snaps: list, threshold: float = 0.999, min_moves: int = 3, min_ratio: float = 0.8) -> list:
+def lead_lag(snaps: list, threshold: float = EXACT, min_moves: int = 3, min_ratio: float = 0.8) -> list:
     """Who moved first. `snaps` is a list of weight matrices, oldest first.
 
     A "move" is a validator publishing a vector that differs from its own previous one.
@@ -105,6 +110,50 @@ def stakes(sub, netuid: int) -> dict:
     return {n.uid: float(n.total_stake.alpha) for n in sub.neurons.neurons(netuid=netuid)}
 
 
+def first_block(test, lo: int, hi: int) -> int:
+    """First block in (lo, hi] where `test` is true, given it is false at lo and true at hi."""
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if test(mid) else (mid, hi)
+    return hi
+
+
+def timeline(sub, netuid: int, uid: int, leader: int, blocks: list, snaps: list, last: int = 3,
+             threshold: float = EXACT) -> list:
+    """Exact blocks behind the last late moves of `uid`: when each side sent the vector and when it became public."""
+    def same(a, b):
+        return cosine(a or {}, b or {}) >= threshold
+
+    def shows(who, vector):
+        return lambda block: same(sub.weights.weights(netuid=netuid, block=block).get(who), vector)
+
+    def sent(who, public):  # last weight commit before the vector became public
+        return next(n.last_update for n in sub.at(public - 1).neurons.neurons(netuid=netuid) if n.uid == who)
+
+    rows = []
+    for i in range(len(snaps) - 1, 1, -1):
+        older, prev, cur = snaps[i - 2], snaps[i - 1], snaps[i]
+        w = cur.get(uid)
+        late = w and not same(prev.get(uid), w) and same(prev.get(leader), w) and not same(cur.get(leader), w)
+        if not late or same(older.get(leader), w):  # the leader published it before the window we hold
+            continue
+        lead = first_block(shows(leader, w), blocks[i - 2], blocks[i - 1])
+        own = first_block(shows(uid, w), blocks[i - 1], blocks[i])
+        rows.append({"leader_sent": sent(leader, lead), "leader_public": lead,
+                     "follower_sent": sent(uid, own), "follower_public": own})
+        if len(rows) == last:
+            break
+    return rows[::-1]
+
+
+def print_timeline(uid, leader, rows):
+    print(f"\nuid {uid} against uid {leader}, last {len(rows)} late moves, exact blocks (12 s each)")
+    for r in rows:
+        print(f"  uid {leader} sent {r['leader_sent']}, public {r['leader_public']}  |  uid {uid} sent "
+              f"{r['follower_sent']} ({r['follower_sent'] - r['leader_public']:+d} from public), "
+              f"public {r['follower_public']}")
+
+
 def print_lag(netuid, network, blocks, rows, stake):
     total = sum(stake.get(r["validator"], 0.0) for r in rows)
     print(f"subnet {netuid} on {network}: {len(blocks)} snapshots, blocks {blocks[0]} to {blocks[-1]}")
@@ -121,27 +170,42 @@ def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("netuid", type=int)
     p.add_argument("--network", help="finney (mainnet), archive or test; default finney, or archive with --lag")
-    p.add_argument("--copy-threshold", type=float, default=0.999)
+    p.add_argument("--copy-threshold", type=float,
+                   help="cosine at which two vectors count as the same; default 0.999, or identical with --lag")
     p.add_argument("--lag", type=int, metavar="N", help="read N past snapshots and report who moved first")
     p.add_argument("--step", type=int, help="blocks between snapshots; default is one reveal period of the subnet")
+    p.add_argument("--when", type=int, metavar="UID",
+                   help="with --lag: exact blocks of the last 3 late moves of this validator")
     p.add_argument("--json", action="store_true")
     a = p.parse_args(argv)
     if a.lag is not None and a.lag < 2:
         p.error("--lag needs at least 2 snapshots")
     if a.step is not None and a.step < 1:
         p.error("--step must be positive")
+    if a.when is not None and not a.lag:
+        p.error("--when needs --lag")
     network = a.network or ("archive" if a.lag else "finney")
     sub = connect(network)
     if a.lag:
         blocks, snaps = fetch_history(sub, a.netuid, a.lag, a.step)
-        rows, stake = lead_lag(snaps, a.copy_threshold), stakes(sub, a.netuid)
+        rows, stake = lead_lag(snaps, a.copy_threshold or EXACT), stakes(sub, a.netuid)
+        row = next((r for r in rows if r["validator"] == a.when and r["leader"] is not None), None)
+        if a.when is not None and not row:
+            p.error(f"uid {a.when} has no late move in this window")
+        if row and sub.read("commit_reveal_enabled", netuid=a.netuid) and sub.read("reveal_period", netuid=a.netuid) > 1:
+            p.error("--when supports a reveal period of one epoch only: longer ones have several commits in flight")
+        if row:
+            row["timeline"] = timeline(sub, a.netuid, a.when, row["leader"], blocks, snaps,
+                                       threshold=a.copy_threshold or EXACT)
         if a.json:
             json.dump([{**r, "stake": stake.get(r["validator"], 0.0)} for r in rows], sys.stdout, indent=2)
             print()
         else:
             print_lag(a.netuid, network, blocks, rows, stake)
+            if row:
+                print_timeline(a.when, row["leader"], row["timeline"])
         return 1 if any(r["verdict"] == "follows" for r in rows) else 0
-    rows = analyze(fetch(sub, a.netuid), a.copy_threshold)
+    rows = analyze(fetch(sub, a.netuid), a.copy_threshold or 0.999)
     if a.json:
         json.dump(rows, sys.stdout, indent=2)
         print()
