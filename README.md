@@ -47,14 +47,17 @@ makes the copy late, and that delay is what the timing check looks for.
 | [9740389](survey/window1-end9740389.jsonl) | 128 | 79 validators on 27 subnets |
 | [9763292](survey/window-end9763292.jsonl) (20 Dec 2026) | 128 | 88 validators on 29 subnets |
 
-**53 hotkeys on 20 subnets were flagged in all three.** We said 69 validators repeated in the first two windows. That
-counted uids: on subnet 2, uid 64 changed owner in between, so it is 68 hotkeys. The survey now records the hotkey, and
-a new owner does not inherit the old one's record. From here on a [GitHub Action](.github/workflows/watch.yml) reads
+**39 hotkeys on 15 subnets were flagged in all three, in windows that share no block.** Two corrections to what this page
+said before. It counted 69 validators in the first two windows by uid, but on subnet 2 uid 64 changed owner in between.
+It also called those windows separate, and on five subnets with long reveal periods (2, 18, 19, 48 and 54) they overlap.
+The survey now records the hotkey, so a new owner does not inherit the old one's record, and a window that shares blocks
+with a newer one is not counted as another reading.
+
+From here on a [GitHub Action](.github/workflows/watch.yml) reads
 all of mainnet every other day, and the [live page](https://designmaster-solutions.github.io/metagraph-watch/) shows
 the newest reading.
 
-A flag that repeats is a stable timing pattern,
-not proof of copying: where the subnet makes every honest validator compute the same vector (Minos above), a validator
+A flag that repeats is a stable timing pattern, not proof of copying: where the subnet makes every honest validator compute the same vector (Minos above), a validator
 that is always one round late looks the same. It is the list of questions for each owner, not a list of cheaters.
 
 **Correction, 17 Dec 2026.** The first version of the timing check accepted a vector that was 0.999 similar to the old

@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
 def join(windows):
-    """`windows` is {end_block: rows}. The newest one is shown; the others say how often the same hotkey was flagged."""
+    """`windows` is {end_block: rows}. The newest is shown; the others say how often a hotkey was flagged."""
     ends = sorted(windows)
     latest = ends[-1]
     read = {e: {r["netuid"] for r in windows[e] if "error" not in r} for e in ends}
@@ -20,7 +20,12 @@ def join(windows):
         if "error" in r:
             subnets.append({"netuid": r["netuid"], "error": True})
             continue
-        of = [e for e in ends if r["netuid"] in read[e]]
+        of, start = [latest], r["blocks"][0]
+        for e in reversed(ends[:-1]):  # subnets with long reveal periods overlap: shared blocks are not a second reading
+            old = next((x for x in windows[e] if x["netuid"] == r["netuid"] and "error" not in x), None)
+            if old and old["blocks"][1] < start:
+                of.append(e)
+                start = old["blocks"][0]
         follows = [{**f, "seen": sum((e, r["netuid"], f["hotkey"]) in flagged for e in of), "of": len(of)}
                    for f in r["follows"]]
         subnets.append({k: r[k] for k in ("netuid", "blocks", "validators", "possible_copy", "tape")} | {"follows": follows})

@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
 concurrency: watch
 jobs:
   head:
@@ -52,6 +51,3 @@ jobs:
           git commit -m "data: mainnet window ending at block ${{ needs.head.outputs.end }}"
           git pull --rebase
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
-        env:
-          GH_TOKEN: ${{ github.token }}

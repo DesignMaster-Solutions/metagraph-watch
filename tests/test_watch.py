@@ -155,10 +155,20 @@ def test_site_counts_a_hotkey_only_in_windows_where_the_subnet_was_read():
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "docs"))
     from build import join
 
-    def row(*hotkeys):
-        return {"netuid": 7, "blocks": [1, 2], "validators": 3, "possible_copy": 0, "tape": [],
+    def row(end, *hotkeys):
+        return {"netuid": 7, "blocks": [end - 9, end], "validators": 3, "possible_copy": 0, "tape": [],
                 "follows": [{"validator": 4, "hotkey": h} for h in hotkeys]}
-    got = join({100: [row("old")], 200: [{"netuid": 7, "error": "x"}], 300: [row("new", "old")]})
+    got = join({100: [row(100, "old")], 200: [{"netuid": 7, "error": "x"}], 300: [row(300, "new", "old")]})
     # uid 4 changed hands: the new hotkey must not inherit the old one's record, and the failed window counts for nobody
     assert [(f["hotkey"], f["seen"], f["of"]) for f in got["subnets"][0]["follows"]] == [("new", 1, 2), ("old", 2, 2)]
     assert got["windows"][1] == {"end": 200, "read": 0, "failed": 1}
+
+
+def test_site_does_not_count_a_reading_that_shares_blocks_with_a_newer_one():
+    from build import join
+
+    def row(first, last):
+        return {"netuid": 7, "blocks": [first, last], "validators": 3, "possible_copy": 0, "tape": [],
+                "follows": [{"validator": 4, "hotkey": "h"}]}
+    got = join({100: [row(50, 100)], 200: [row(120, 200)], 300: [row(150, 300)]})
+    assert [(f["seen"], f["of"]) for f in got["subnets"][0]["follows"]] == [(2, 2)]
