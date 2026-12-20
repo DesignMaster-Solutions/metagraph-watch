@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>metagraph-watch: which Bittensor validators run one step behind</title>
+<meta name="description" content="Type a Bittensor subnet number and see which validators keep publishing weights that another validator has already replaced. Read from mainnet every other day.">
+<link rel="canonical" href="https://designmaster-solutions.github.io/metagraph-watch/">
+<meta property="og:title" content="Which validators on your subnet run one step behind?">
+<meta property="og:description" content="Weight vectors of every Bittensor subnet, read from mainnet every other day.">
+<meta property="og:image" content="https://designmaster-solutions.github.io/metagraph-watch/sn107-timeline.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="logo.svg">
+<style>
+:root{--ink:#0f1b2d;--deep:#0a1421;--line:#2b3b53;--text:#f4f1ea;--soft:#b9c4d4;--mark:#f2a33a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--text);font:17px/1.55 "Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:var(--text);text-underline-offset:3px}
+a:hover{color:var(--mark)}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+header{display:flex;align-items:center;gap:12px;padding:20px 0}
+header img{width:36px;height:36px}
+header a{margin-left:auto}
+h1{font-size:clamp(30px,5.2vw,54px);line-height:1.08;letter-spacing:-.02em;margin:28px 0 14px;max-width:17ch;text-wrap:balance}
+h2{font-size:26px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 14px;max-width:66ch}
+.soft{color:var(--soft)}
+form{display:flex;gap:10px;margin:24px 0 10px;flex-wrap:nowrap;max-width:430px}
+label{display:block;margin-top:26px;font-weight:700}
+label+form{margin-top:8px}
+input{flex:1;min-width:0;font:inherit;font-size:20px;padding:11px 14px;background:var(--deep);color:var(--text);border:1px solid #6d7f9a;border-radius:6px}
+button{font:inherit;font-weight:700;padding:11px 18px;border:0;border-radius:6px;background:var(--mark);color:#1c1204;cursor:pointer;white-space:nowrap}
+button:hover{background:#ffb958}
+#result{background:var(--deep);padding:26px 22px;margin:22px 0 54px;min-height:260px}
+.tape{display:grid;grid-template-columns:78px repeat(24,minmax(0,1fr));gap:3px;margin:20px 0 8px;font-variant-numeric:tabular-nums}
+.tape b{font-size:15px;align-self:center;white-space:nowrap}
+.tape b.lead{color:var(--mark)}
+.tape i{font-style:normal;font-size:12px;font-weight:700;text-align:center;line-height:34px;height:34px;border-radius:3px;color:#101820}
+.tape i.none{background:#1b2940}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:400;color:var(--soft);font-size:15px}
+th,td{padding:10px 14px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right}
+code{font:14px/1.5 Menlo,Consolas,monospace;overflow-wrap:anywhere}
+pre{background:#16243a;padding:12px 14px;margin:14px 0 0;overflow-x:auto;border-radius:4px}
+section{margin:0 0 54px}
+dt{font-weight:700;margin-top:16px}dd{margin:2px 0 0;max-width:66ch;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);font-size:15px}
+@media(max-width:700px){
+ .tape{grid-template-columns:66px repeat(12,minmax(0,1fr));gap:2px}
+ .tape .old{display:none}
+ .tape i{font-size:11px}
+ #result{margin-left:-20px;margin-right:-20px;padding:22px 20px}
+ .key{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="logo.svg" alt=""><strong>metagraph-watch</strong><a href="https://github.com/DesignMaster-Solutions/metagraph-watch">Source and data</a></header>
+<main>
+<h1>Which validators on your subnet run one step behind?</h1>
+<p>Nine validators with the same weights may be copying, or may be nine honest ones running the same code. Similarity cannot tell them apart. This page shows who keeps publishing a vector that somebody else has <em>already replaced</em>.</p>
+<label for="n">Subnet number</label>
+<form id="f"><input id="n" inputmode="numeric" pattern="[0-9]+" maxlength="3" required autocomplete="off"><button>Show subnet</button></form>
+<p class="soft" id="when">Loading the latest reading…</p>
+<div id="result" aria-live="polite"></div>
+<section><h2 id="count">Subnets with a validator behind</h2>
+<p class="soft">Ordered by the share of stake that runs behind, counted over the validators that set weights.</p>
+<div class="scroll"><table><thead><tr><th>Subnet</th><th class="num">Validators behind</th><th class="num">Their stake</th><th class="num">Flagged in every reading</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<section><h2>Before you act on this</h2>
+<dl>
+<dt>It is a question for the operator, not a verdict</dt><dd>An honest validator that always finishes a round late leaves the same trace. On subnets where every honest validator computes the same vector, that is a plausible reason.</dd>
+<dt>What counts as behind</dt><dd>At least 3 changes, 80% of all changes in the window, landed on a vector identical to one that another validator had one reveal period earlier and had already replaced.</dd>
+<dt>What it misses</dt><dd>A copier that adds noise to the vector, or one fast enough to publish the current vector.</dd>
+</dl></section>
+</main>
+<footer>MIT license. By <a href="https://www.designmastersolutions.com/?utm_source=metagraph-watch&amp;utm_medium=referral&amp;utm_campaign=site-footer">Design Master Solutions</a>, for the 2026 Bittensor Global Hackathon.</footer>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+const pct = v => v == null ? 'n/a' : (v * 100).toFixed(1) + '%';
+const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
+const share = s => s.follows.reduce((t, f) => t + (f.stake_share || 0), 0);
+let data;
+
+function tape(s) {
+  const leaders = new Set(s.follows.map(f => f.leader)), followers = new Set(s.follows.map(f => f.validator));
+  const box = el('div', null, 'tape');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', 'Weight vector of each validator in each reading. The table below has the same result in numbers.');
+  for (const row of s.tape) {
+    box.append(el('b', 'uid ' + row.uid, leaders.has(row.uid) && !followers.has(row.uid) ? 'lead' : ''));
+    row.vectors.forEach((v, i) => {
+      const c = el('i', v == null ? '' : v + 1, (v == null ? 'none' : '') + (i < row.vectors.length - 12 ? ' old' : ''));
+      if (v != null) c.style.background = `hsl(${(v * 137.5) % 360} 62% 72%)`;
+      box.append(c);
+    });
+  }
+  return box;
+}
+
+function show(n) {
+  const out = $('result'), s = data.subnets.find(x => x.netuid === n);
+  $('n').value = n;
+  if (!s || s.error) {
+    out.replaceChildren(el('h2', 'Subnet ' + n), el('p', s ? 'The archive node did not answer for this subnet in the latest reading, so there is no result to show.' : 'Not in the latest reading. Mainnet subnets go from 1 to ' + Math.max(...data.subnets.map(x => x.netuid)) + '.'));
+    return;
+  }
+  const blocks = `Blocks ${s.blocks[0].toLocaleString('en')} to ${s.blocks[1].toLocaleString('en')}.`;
+  if (!s.follows.length) {
+    out.replaceChildren(el('h2', `Subnet ${n}: nobody is consistently behind`),
+      el('p', `${plural(s.validators, 'validator')} setting weights, ${s.possible_copy} with a near-identical twin. No one trails another validator in 80% of the changes, so similarity alone is not evidence here.`), el('p', blocks, 'soft'));
+    return;
+  }
+  const t = el('table'), head = el('tr');
+  [['Validator'], ['Hotkey', 'key'], ['Behind'], ['Late changes', 'num'], ['Stake', 'num'], ['Flagged in', 'num']].forEach(([h, c]) => head.append(el('th', h, c)));
+  t.append(head);
+  for (const f of s.follows) {
+    const tr = el('tr'), key = el('td', null, 'key'), more = f.tied_leaders.length - 1;
+    key.append(el('code', f.hotkey || 'n/a'));
+    tr.append(el('td', 'uid ' + f.validator), key, el('td', 'uid ' + f.leader + (more ? ` and ${more} more` : '')), el('td', `${f.late_moves} of ${f.moves}`, 'num'),
+      el('td', pct(f.stake_share), 'num'), el('td', `${f.seen} of ${plural(f.of, 'reading')}`, 'num'));
+    t.append(tr);
+  }
+  const scroll = el('div', null, 'scroll'), pre = el('pre');
+  scroll.append(t);
+  pre.append(el('code', `uv run --no-project --python 3.12 --with bittensor python watch.py ${n} --lag 24 --end ${data.end}`));
+  out.replaceChildren(el('h2', `Subnet ${n}: ${plural(s.follows.length, 'validator')} one step behind`),
+    el('p', 'Each number is one weight vector and each column is one reveal period, newest on the right. Read along a row: the same numbers appear one column later than in the row of the validator it trails.', 'soft'),
+    tape(s), el('p', blocks, 'soft'), scroll, el('p', 'Repeat this reading yourself, no key or wallet needed:'), pre);
+  out.querySelector('p:last-of-type').style.marginTop = '22px';
+}
+
+const route = () => { const n = parseInt(location.hash.slice(1), 10); show(n > 0 ? n : 107); };
+$('f').addEventListener('submit', e => { e.preventDefault(); const h = '#' + parseInt($('n').value, 10); if (location.hash === h) route(); else location.hash = h; });
+addEventListener('hashchange', route);
+
+fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+  data = d;
+  const hit = d.subnets.filter(s => s.follows && s.follows.length).sort((a, b) => share(b) - share(a));
+  const w = d.windows[d.windows.length - 1];
+  $('when').textContent = `Latest reading ends at block ${d.end.toLocaleString('en')}: ${plural(w.read, 'subnet')} read${w.failed ? `, ${w.failed} without an answer from the node` : ''}. ${plural(d.windows.length, 'reading')} so far.`;
+  $('count').textContent = `${plural(hit.reduce((t, s) => t + s.follows.length, 0), 'validator')} behind, on ${plural(hit.length, 'subnet')}`;
+  for (const s of hit) {
+    const tr = el('tr'), td = el('td'), a = el('a', 'Subnet ' + s.netuid);
+    a.href = '#' + s.netuid;
+    a.addEventListener('click', () => $('result').scrollIntoView({ block: 'start' }));
+    td.append(a);
+    tr.append(td, el('td', `${s.follows.length} of ${s.validators}`, 'num'), el('td', pct(share(s)), 'num'), el('td', s.follows.filter(f => f.of > 1 && f.seen === f.of).length, 'num'));
+    $('list').append(tr);
+  }
+  route();
+}).catch(() => { $('when').textContent = 'The reading could not be loaded. The raw data is in the survey folder of the repository.'; });
+</script>
+</body>
+</html>

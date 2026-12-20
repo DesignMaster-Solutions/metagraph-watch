@@ -18,7 +18,7 @@ Exit code 1 makes it an alert in cron or CI.
 
 | Step | Who | How we reach them | What they get |
 |---|---|---|---|
-| 1 | Subnet owners | Open-source CLI; full runs for subnets 5, 107 and 118 published in this repo, and one command for an owner to check their own netuid | Free check, run in about a minute |
+| 1 | Subnet owners | [Public page](https://designmaster-solutions.github.io/metagraph-watch/) with every subnet, a link per netuid to send to its owner, and an open-source CLI to repeat the reading | Free check, nothing to install |
 | 2 | Validators and delegators | The same report seen from the stake side: is the validator I delegate to doing its own work? | Free, read-only |
 | 3 | Owners who want it watched | Hosted run every epoch with alert to Discord or e-mail, and history kept | Paid, monthly, per subnet |
 
@@ -33,13 +33,14 @@ cost grows with the number of subnets watched.
 ## Where it stands today
 
 Built: similarity check, lag check, stake share, JSON output, exact blocks of each late change, unit tests that run offline.
-In progress: the mainnet survey, being measured again with the corrected timing rule.
-Not built: the hosted watch, alerts, billing. No customers yet.
+Also live: [a public page](https://designmaster-solutions.github.io/metagraph-watch/) where anyone types a subnet number. A GitHub
+Action reads all of mainnet again every other day and the page counts in how many readings each hotkey was flagged.
+Not built: alerts, per-epoch reading, billing. No customers yet.
 
 ## Roadmap
 
-1. Measure all mainnet subnets again with the corrected timing rule and publish the result per netuid.
-2. Follow hotkeys instead of uids, so a re-registered uid does not inherit history.
-3. Alert webhook, then the hosted watch for the first owners.
+1. Alert webhook when a new hotkey is flagged on a subnet.
+2. Reading every epoch for the first owners who ask for it.
+3. Follow hotkeys inside one window too. Between readings the page already does.
 
 Team: Alan De Bortolo, Design Master Solutions LLC.
