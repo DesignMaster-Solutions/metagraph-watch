@@ -4,6 +4,8 @@
 copying or just running the same code.** Similarity cannot tell. Timing can help: metagraph-watch reads past weight
 matrices from mainnet and shows who keeps publishing a vector somebody else has already abandoned.
 
+**[Open the live page](https://designmaster-solutions.github.io/metagraph-watch/)**, type a subnet number, see who is behind. No install.
+
 Entry for the **2026 Bittensor Global Hackathon** (HackQuest), track **Developer Tools & Infrastructure**
 (monitoring and analytics). [109-second video](https://youtu.be/d4ytn9gGTe0). Pitch and go-to-market: [PITCH.md](PITCH.md).
 
@@ -37,11 +39,21 @@ changes (71%, the rule asks for 80%). The tool prints the count and does not cal
 Subnets 5 and 107 have commit-reveal on, with a reveal period of one epoch. Commit-reveal does not stop copying, it
 makes the copy late, and that delay is what the timing check looks for.
 
-**Survey of mainnet, measured twice.** All 128 subnets, 24 reveal periods ending at block 9740389: 27 subnets had at
-least one validator flagged `follows`, none failed to read ([data](survey/window1-end9740389.jsonl)). Those 27 were then
-read again over the 24 periods ending at block 9731749, a window that does not overlap
-([data](survey/window2-end9731749.jsonl)). **69 validators on 24 subnets were flagged in both windows.** On subnets 9,
-77 and 92 nobody was flagged twice, so the tool names no one there. A flag that repeats is a stable timing pattern,
+**Survey of mainnet, read three times.** All 128 subnets, 24 reveal periods each.
+
+| Window ends at block | Subnets read | Flagged `follows` |
+|---|---|---|
+| [9731749](survey/window2-end9731749.jsonl) | the 27 flagged in the next one | 73 validators |
+| [9740389](survey/window1-end9740389.jsonl) | 128 | 79 validators on 27 subnets |
+| [9763292](survey/window-end9763292.jsonl) (20 Dec 2026) | 128 | 88 validators on 29 subnets |
+
+**53 hotkeys on 20 subnets were flagged in all three.** We said 69 validators repeated in the first two windows. That
+counted uids: on subnet 2, uid 64 changed owner in between, so it is 68 hotkeys. The survey now records the hotkey, and
+a new owner does not inherit the old one's record. From here on a [GitHub Action](.github/workflows/watch.yml) reads
+all of mainnet every other day, and the [live page](https://designmaster-solutions.github.io/metagraph-watch/) shows
+the newest reading.
+
+A flag that repeats is a stable timing pattern,
 not proof of copying: where the subnet makes every honest validator compute the same vector (Minos above), a validator
 that is always one round late looks the same. It is the list of questions for each owner, not a list of cheaters.
 
@@ -100,7 +112,8 @@ sent the vector and the block where it became public. Works for subnets with a r
 - A copier that adds noise to the vector is not caught by the timing check, which asks for an identical one.
 - A copier fast enough to publish the leader's *current* vector is not caught by the timing check.
 - Snapshots are sampled. A change made and undone between two of them is not seen.
-- Validators are tracked by uid. A uid that changed hands inside the window mixes two histories.
+- Inside one window validators are tracked by uid, so a uid that changed hands there mixes two histories. Between
+  windows they are matched by hotkey.
 - Stake share counts only the validators that set weights, in subnet alpha, at the head of the chain.
 
 ## Disclosure
