@@ -7,7 +7,7 @@ matrices from mainnet and shows who keeps publishing a vector somebody else has 
 **[Open the live page](https://designmaster-solutions.github.io/metagraph-watch/)**, type a subnet number, see who is behind. No install.
 
 Entry for the **2026 Bittensor Global Hackathon** (HackQuest), track **Developer Tools & Infrastructure**
-(monitoring and analytics). [109-second video](https://youtu.be/d4ytn9gGTe0). Pitch and go-to-market: [PITCH.md](PITCH.md).
+(monitoring and analytics). [112-second video](https://youtu.be/4evFw9jufQs). Pitch and go-to-market: [PITCH.md](PITCH.md).
 
 ## What it found on mainnet
 

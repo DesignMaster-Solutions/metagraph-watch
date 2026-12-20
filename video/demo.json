@@ -7,10 +7,10 @@
  "out": "demo.mp4",
  "scenes": [
   {
-   "title": "Same weights. Copying, or same code?",
-   "mono_cmd": "cut -c1-96 run-sn1.txt",
-   "mono_cwd": "..",
-   "say": "You own a Bittensor subnet, and nine of your ten validators publish almost the same weights. Are they copying, or running the same code? Similarity alone cannot tell you."
+   "title": "Who on your subnet runs one step behind?",
+   "clip": "page-type.mp4",
+   "clip_y": 170,
+   "say": "You own a Bittensor subnet, and most of your validators publish almost the same weights. Are they copying, or running the same code? Open this page and type your subnet number. On subnet five, five validators keep publishing the vector that validator two eleven has already replaced."
   },
   {
    "title": "Look at time: late in 23 of 23 changes",
@@ -56,32 +56,20 @@
    "say": "A change is late only when the leader has already moved on. Honest validators on a slower clock land on the current vector, so they are not accused. And when there is too little evidence, the tool says exactly that."
   },
   {
-   "title": "Subnet 5: five validators, one leader",
-   "mono": [
-    "$ python watch.py 5 --lag 24",
-    "",
-    "uid    1  stake  12.1%  moves  23  late  23  follows        leader uid 211",
-    "uid   10  stake   5.6%  moves  21  late   0  own-timing     leader -",
-    "uid   22  stake   0.0%  moves  23  late  23  follows        leader uid 211",
-    "uid   58  stake   6.1%  moves  23  late  23  follows        leader uid 211",
-    "uid   81  stake   0.6%  moves  22  late   0  own-timing     leader -",
-    "uid  146  stake   0.0%  moves  23  late   0  own-timing     leader -",
-    "uid  211  stake  11.1%  moves  23  late   0  own-timing     leader -",
-    "uid  213  stake   1.2%  moves   6  late   6  follows        leader uid 211",
-    "uid  245  stake   0.1%  moves  23  late  23  follows        leader uid 211",
-    "uid  251  stake  63.2%  moves   0  late   0  too-few-moves  leader -"
-   ],
-   "say": "This is subnet five. Here, five validators keep publishing the vector that validator two eleven has already replaced. Four of them did it in every one of twenty three changes. The others are not accused, even when their weights look almost the same. I asked the subnet owner what it means, in public."
+   "title": "All 128 subnets, one page",
+   "clip": "page-mainnet.mp4",
+   "clip_y": 170,
+   "say": "The page covers all one hundred and twenty eight subnets. On December twentieth, forty six hotkeys were behind, on thirty subnets. And one hotkey alone was behind on nineteen of them. Nobody sees that by checking one subnet at a time. It also sets weights on about one hundred and twenty subnets, so the page shows that number too."
   },
   {
    "title": "Who it is for, and what comes next",
    "lines": [
-    "Free CLI for subnet owners: no key, wallet or node",
-    "Next: hosted watch with alerts, paid per subnet",
+    "Live page and command line: free, no key or wallet",
+    "Next: alerts for subnet owners, paid per subnet",
     "Evidence, not proof: ask the operator before acting",
-    "github.com/DesignMaster-Solutions/metagraph-watch"
+    "designmaster-solutions.github.io/metagraph-watch"
    ],
-   "say": "The command line tool is free, and needs no key, wallet or node. The paid product will be a hosted watch that alerts the owner. One honest limit: this is evidence, not proof. An honest validator with late data would look the same, so ask before you act."
+   "say": "The page is free. The next step is alerts: the subnet owner pays, and gets a message when a validator falls behind. One honest limit: this is evidence, not proof. An honest validator with late data would look the same, so ask before you act."
   }
  ]
 }

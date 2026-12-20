@@ -3,3 +3,5 @@ Most validators on a Bittensor subnet publish almost the same weights. Are they 
 Entry for the 2026 Bittensor Global Hackathon, Developer Tools & Infrastructure track.
 Code, data and limits: https://github.com/DesignMaster-Solutions/metagraph-watch
 The narration uses an AI clone of my own voice.
+
+Live page, no install: https://designmaster-solutions.github.io/metagraph-watch/
