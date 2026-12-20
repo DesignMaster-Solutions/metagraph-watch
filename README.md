@@ -53,6 +53,11 @@ It also called those windows separate, and on five subnets with long reveal peri
 The survey now records the hotkey, so a new owner does not inherit the old one's record, and a window that shares blocks
 with a newer one is not counted as another reading.
 
+**One hotkey explains a lot of it.** The 88 flags of the 20 Dec reading belong to 43 hotkeys, and
+`5E2LP6EnZ54m3wS8s1yPvD5c3xo71kQroBw7aUVK32TKeZ5u` alone is behind on 20 of the 29 subnets, uid 43 on subnet 107 among
+them. It set weights on 120 subnets that day, so it was not flagged on the other 100. The next two hotkeys are behind on
+11 of 80 and 7 of 49. A per-subnet check cannot show this. It is still a timing pattern, and the operator is the one to ask.
+
 From here on a [GitHub Action](.github/workflows/watch.yml) reads
 all of mainnet every other day, and the [live page](https://designmaster-solutions.github.io/metagraph-watch/) shows
 the newest reading.

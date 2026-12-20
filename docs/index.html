@@ -54,12 +54,14 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);fo
  .tape i{font-size:11px}
  #result{margin-left:-20px;margin-right:-20px;padding:22px 20px}
  .key{display:none}
+ th,td{padding-right:10px}
+ #result td,#result th{font-size:15px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><img src="logo.svg" alt=""><strong>metagraph-watch</strong><a href="https://github.com/DesignMaster-Solutions/metagraph-watch">Source and data</a></header>
+<header><img src="logo.svg" alt=""><strong>metagraph-watch</strong><a href="https://github.com/DesignMaster-Solutions/metagraph-watch">GitHub</a></header>
 <main>
 <h1>Which validators on your subnet run one step behind?</h1>
 <p>Nine validators with the same weights may be copying, or may be nine honest ones running the same code. Similarity cannot tell them apart. This page shows who keeps publishing a vector that somebody else has <em>already replaced</em>.</p>
@@ -70,6 +72,9 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--soft);fo
 <section><h2 id="count">Subnets with a validator behind</h2>
 <p class="soft">Ordered by the share of stake that runs behind, counted over the validators that set weights. Two readings that share blocks count as one.</p>
 <div class="scroll"><table><thead><tr><th>Subnet</th><th class="num">Validators behind</th><th class="num">Their stake</th><th class="num">Flagged in every reading</th></tr></thead><tbody id="list"></tbody></table></div></section>
+<section><h2>The same hotkey, behind on several subnets</h2>
+<p class="soft">A large validator sets weights on most subnets, so compare with how many it works on before reading this as a habit. The busiest one here set weights on 120 subnets on 20 Dec 2026.</p>
+<div class="scroll"><table><thead><tr><th>Hotkey</th><th>Behind on subnets</th></tr></thead><tbody id="keys"></tbody></table></div></section>
 <section><h2>Before you act on this</h2>
 <dl>
 <dt>It is a question for the operator, not a verdict</dt><dd>An honest validator that always finishes a round late leaves the same trace. On subnets where every honest validator computes the same vector, that is a plausible reason.</dd>
@@ -85,6 +90,12 @@ const el = (tag, text, cls) => { const e = document.createElement(tag); if (text
 const pct = v => v == null ? 'n/a' : (v * 100).toFixed(1) + '%';
 const plural = (n, word) => n + ' ' + word + (n === 1 ? '' : 's');
 const share = s => s.follows.reduce((t, f) => t + (f.stake_share || 0), 0);
+const link = (n, text) => {
+  const a = el('a', text);
+  a.href = '#' + n;
+  a.addEventListener('click', () => $('result').scrollIntoView({ block: 'start' }));
+  return a;
+};
 let data;
 
 function tape(s) {
@@ -117,13 +128,13 @@ function show(n) {
     return;
   }
   const t = el('table'), head = el('tr');
-  [['Validator'], ['Hotkey', 'key'], ['Behind'], ['Late changes', 'num'], ['Stake', 'num'], ['Flagged in', 'num']].forEach(([h, c]) => head.append(el('th', h, c)));
+  [['Validator'], ['Hotkey', 'key'], ['Behind'], ['Late changes', 'num'], ['Stake', 'num'], ['Readings flagged', 'num']].forEach(([h, c]) => head.append(el('th', h, c)));
   t.append(head);
   for (const f of s.follows) {
     const tr = el('tr'), key = el('td', null, 'key'), more = f.tied_leaders.length - 1;
     key.append(el('code', f.hotkey || 'n/a'));
     tr.append(el('td', 'uid ' + f.validator), key, el('td', 'uid ' + f.leader + (more ? ` and ${more} more` : '')), el('td', `${f.late_moves} of ${f.moves}`, 'num'),
-      el('td', pct(f.stake_share), 'num'), el('td', `${f.seen} of ${plural(f.of, 'reading')}`, 'num'));
+      el('td', pct(f.stake_share), 'num'), el('td', `${f.seen} of ${f.of}`, 'num'));
     t.append(tr);
   }
   const scroll = el('div', null, 'scroll'), pre = el('pre');
@@ -144,12 +155,19 @@ fetch('data.json').then(r => { if (!r.ok) throw new Error(r.status); return r.js
   const hit = d.subnets.filter(s => s.follows && s.follows.length).sort((a, b) => share(b) - share(a));
   const w = d.windows[d.windows.length - 1];
   $('when').textContent = `Latest reading ends at block ${d.end.toLocaleString('en')}: ${plural(w.read, 'subnet')} read${w.failed ? `, ${w.failed} without an answer from the node` : ''}. ${plural(d.windows.length, 'reading')} so far.`;
-  $('count').textContent = `${plural(hit.reduce((t, s) => t + s.follows.length, 0), 'validator')} behind, on ${plural(hit.length, 'subnet')}`;
+  const keys = new Map();
+  for (const s of hit) for (const f of s.follows) keys.set(f.hotkey, [...(keys.get(f.hotkey) || []), s.netuid]);
+  $('count').textContent = `${plural(keys.size, 'hotkey')} behind, on ${plural(hit.length, 'subnet')}`;
+  for (const [key, nets] of [...keys].filter(([, v]) => v.length > 1).sort((a, b) => b[1].length - a[1].length)) {
+    const tr = el('tr'), name = el('td'), list = el('td', nets.length + ': ');
+    name.append(el('code', key));
+    nets.sort((a, b) => a - b).forEach((n, i) => { list.append(i ? ', ' : '', link(n, n)); });
+    tr.append(name, list);
+    $('keys').append(tr);
+  }
   for (const s of hit) {
-    const tr = el('tr'), td = el('td'), a = el('a', 'Subnet ' + s.netuid);
-    a.href = '#' + s.netuid;
-    a.addEventListener('click', () => $('result').scrollIntoView({ block: 'start' }));
-    td.append(a);
+    const tr = el('tr'), td = el('td');
+    td.append(link(s.netuid, 'Subnet ' + s.netuid));
     tr.append(td, el('td', `${s.follows.length} of ${s.validators}`, 'num'), el('td', pct(share(s)), 'num'), el('td', s.follows.filter(f => f.of > 1 && f.seen === f.of).length, 'num'));
     $('list').append(tr);
   }
