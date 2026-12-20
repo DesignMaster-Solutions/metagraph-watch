@@ -47,7 +47,7 @@ makes the copy late, and that delay is what the timing check looks for.
 | [9740389](survey/window1-end9740389.jsonl) | 128 | 79 validators on 27 subnets |
 | [9763292](survey/window-end9763292.jsonl) (20 Dec 2026) | 128 | 88 validators on 29 subnets |
 
-**39 hotkeys on 15 subnets were flagged in all three, in windows that share no block.** Two corrections to what this page
+**39 cases (one hotkey on one subnet) across 15 subnets were flagged in all three, in windows that share no block.** Two corrections to what this page
 said before. It counted 69 validators in the first two windows by uid, but on subnet 2 uid 64 changed owner in between.
 It also called those windows separate, and on five subnets with long reveal periods (2, 18, 19, 48 and 54) they overlap.
 The survey now records the hotkey, so a new owner does not inherit the old one's record, and a window that shares blocks
@@ -76,7 +76,8 @@ the chain clears its weight in every vector at once, and the strict comparison m
 
 **Subnet 1** is the other case: 9 of 10 validators look like copies by similarity ([run](run-sn1.txt)). Over 24 epochs
 those nine changed their weights 18 to 21 times each, and none of them trails one leader in 80% of the changes
-([run](run-sn1-lag.txt)). Nobody should be accused on that.
+([run](run-sn1-lag.txt)). Nobody should be accused on that. That was 17 Dec. On 20 Dec uid 138 did cross
+the line there, with 18 late changes out of 22.
 
 ## Run it
 
