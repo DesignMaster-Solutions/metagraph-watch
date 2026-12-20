@@ -1,0 +1,57 @@
+name: watch mainnet
+on:
+  schedule:
+    - cron: "17 5 */2 * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: watch
+jobs:
+  head:
+    runs-on: ubuntu-latest
+    outputs:
+      end: ${{ steps.head.outputs.end }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - id: head
+        run: |
+          end=$(uv run --no-project --python 3.12 --with bittensor python -c 'from watch import connect; print(connect("archive").block)')
+          echo "end=$end" >> "$GITHUB_OUTPUT"
+  read:
+    needs: head
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      matrix: # separate runners, because the public archive node limits how much one address can read
+        range: ["1-22", "23-44", "45-66", "67-88", "89-108", "109-128"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --no-project --python 3.12 --with bittensor python survey.py ${{ matrix.range }} ${{ needs.head.outputs.end }} > part-${{ matrix.range }}.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ matrix.range }}
+          path: part-*.jsonl
+  publish:
+    needs: [head, read]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: parts
+          merge-multiple: true
+      - run: |
+          cat parts/part-*.jsonl > survey/window-end${{ needs.head.outputs.end }}.jsonl
+          python3 docs/build.py
+          git config user.name "metagraph-watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add survey docs/data.json
+          git commit -m "data: mainnet window ending at block ${{ needs.head.outputs.end }}"
+          git pull --rebase
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}

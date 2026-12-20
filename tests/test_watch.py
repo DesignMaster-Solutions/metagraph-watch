@@ -142,3 +142,23 @@ def test_read_waits_when_the_public_node_is_out_of_budget_and_raises_anything_el
         watch.patient(lambda: call([RuntimeError("no such subnet")]))
     with pytest.raises(RuntimeError, match="budget_exhausted"):  # gives up instead of waiting forever
         watch.patient(lambda: call([RuntimeError("budget_exhausted")]))
+
+
+def test_survey_tape_gives_the_copier_the_number_the_leader_had_before():
+    from survey import tape
+    snaps = _series({1: 10, 2: 9}, {1: 11, 2: 10}, {1: 12, 2: 11})
+    assert tape(snaps, [1, 2, 3]) == [{"uid": 1, "vectors": [0, 2, 3]}, {"uid": 2, "vectors": [1, 0, 2]},
+                                      {"uid": 3, "vectors": [None] * 3}]
+
+
+def test_site_counts_a_hotkey_only_in_windows_where_the_subnet_was_read():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "docs"))
+    from build import join
+
+    def row(*hotkeys):
+        return {"netuid": 7, "blocks": [1, 2], "validators": 3, "possible_copy": 0, "tape": [],
+                "follows": [{"validator": 4, "hotkey": h} for h in hotkeys]}
+    got = join({100: [row("old")], 200: [{"netuid": 7, "error": "x"}], 300: [row("new", "old")]})
+    # uid 4 changed hands: the new hotkey must not inherit the old one's record, and the failed window counts for nobody
+    assert [(f["hotkey"], f["seen"], f["of"]) for f in got["subnets"][0]["follows"]] == [("new", 1, 2), ("old", 2, 2)]
+    assert got["windows"][1] == {"end": 200, "read": 0, "failed": 1}
